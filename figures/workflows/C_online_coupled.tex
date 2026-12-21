@@ -1,0 +1,39 @@
+\documentclass[border=6pt]{standalone}
+\input{tikzstyles.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=10mm and 14mm]
+
+  \node[surr] (train) {Fit component};
+  \node[store, below=8mm of train] (data) {Training set\\\footnotesize\mdseries observations and/or model outputs};
+
+  \node[model, right=26mm of train] (host) {LSM update};
+  \node[surr, below=14mm of host] (surr) {Component update};
+  \node[result, right=16mm of host] (res) {Hybrid model\\outputs};
+
+  \draw[flow] (data) -- (train);
+  \draw[flow] (train.south east) to[out=-45, in=180]
+    node[pos=0.4, above right=0mm and 0.5mm, lbl, align=left] {offline\\training} (surr.west);
+
+  \draw[flow] ($(host.south)+(-4mm,0)$) --
+    node[left, lbl, align=right] {context} ($(surr.north)+(-4mm,0)$);
+  \draw[flow] ($(surr.north)+(4mm,0)$) --
+    node[right, lbl, align=left] {update} ($(host.south)+(4mm,0)$);
+  \draw[flow] (host) -- (res);
+
+  \node[surr, below=16mm of surr, text width=44mm] (otrain)
+    {Train in situ\\[1pt]\footnotesize\mdseries back-propagation $\nabla_\theta\mathcal{L}(y_\text{obs},\hat y)$\\\footnotesize through the differentiable model};
+  \draw[alt] (res.south) to[out=-90, in=0]
+    node[right, lbl, pos=0.2] {$\hat y$} (otrain.east);
+  \draw[alt] (data.south west) to[out=-90, in=180, looseness=0.85]
+    node[below, lbl, pos=0.92] {$y_\text{obs}$} (otrain.west);
+  \draw[alt] (otrain.north) -- node[right, lbl, align=left] {online\\training} (surr.south);
+
+  \begin{scope}[on background layer]
+    \node[group, fit=(host)(surr), label={[lbl]above right:time loop}] (loopbox) {};
+  \end{scope}
+
+  \draw[flow] ($(loopbox.north)+(7mm,0)$) to[out=90, in=90, looseness=2.4]
+    node[above, lbl] {$t\!\to\!t\!+\!1$} ($(loopbox.north)+(-7mm,0)$);
+
+\end{tikzpicture}
+\end{document}

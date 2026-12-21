@@ -1,0 +1,5 @@
+out := "../_outputs"
+
+_:
+  mkdir -p {{out}}
+  uv run energy_estimates.py energy.toml -o {{out}}/tab3_energy_estimates.tex --table ../charting/Table.csv

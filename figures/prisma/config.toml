@@ -1,0 +1,61 @@
+# PRISMA 2020 flow diagram config
+
+[identification]
+
+[[identification.databases]]
+name = "Scopus"
+n = 718
+
+[[identification.databases]]
+name = "Web of Science"
+n = 728
+
+[[identification.databases]]
+name = "IEEE Xplore"
+n = 16
+
+[[identification.databases]]
+name = "ACM Digital Library"
+n = 42
+
+[[identification.databases]]
+name = "Citation searching"
+n = 4
+
+[identification.removed_before_screening]
+duplicates       = 607
+automation_tools = 0
+other_reasons    = 0
+
+[screening]
+records_screened         = 901
+excluded_title_abstract  = 765
+reports_sought           = 136  # includes 4 from citation searching
+
+# Later counts come from these records. Each full-text exclusion is assigned to
+# a category below by the tag in its `reason` column.
+[corpus]
+records = "../../bibliography/records.csv"  # relative to this file
+
+# In diagram order. A tag also matches its sub-tags (`<tag>/...`).
+[[eligibility.full_text_exclusions]]
+reason = "Eligibility Criteria 1 (no LSM)"
+tag = "exclude/no-lsm"
+
+[[eligibility.full_text_exclusions]]
+reason = "Eligibility Criteria 2 (no surrogate)"
+tag = "exclude/no-surrogate"
+
+[[eligibility.full_text_exclusions]]
+reason = "Insufficient methodological detail"
+tag = "exclude/insufficient-information"
+
+[style]
+font               = "Arial"
+fontsize           = 10
+main_fill          = "#DAEEF3"
+excl_fill          = "#FCE4D6"
+section_fill       = "#4F81BD"
+section_font_color = "white"
+node_width         = 3.2
+excl_width         = 3.2

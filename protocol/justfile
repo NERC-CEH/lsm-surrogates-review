@@ -1,0 +1,11 @@
+brand_kit := "https://raw.githubusercontent.com/NERC-CEH/brand-kit/01b8f9bc835c1fafdf7b688b29ca69f50243e43f/logos"
+csl_styles := "https://raw.githubusercontent.com/citation-style-language/styles/5719b8d1fc6028ed6e0fc667a2415928d58fd531"
+logos := "_extensions/ukceh-rse/brand/logos"
+
+build: fetch
+  quarto render protocol.qmd
+
+# download the UKCEH logos and the APA citation style, which are not ours to redistribute
+fetch:
+  @for f in logo-light.png logo-dark.png icon-light.png; do [ -f {{logos}}/$f ] || curl -sSfL --create-dirs -o {{logos}}/$f {{brand_kit}}/$f; done
+  @[ -f apa.csl ] || curl -sSfL -o apa.csl {{csl_styles}}/apa.csl

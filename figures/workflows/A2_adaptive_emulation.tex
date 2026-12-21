@@ -1,0 +1,35 @@
+\documentclass[border=6pt]{standalone}
+\input{tikzstyles.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 12mm]
+
+  \node[proc] (design) {Sample $N_T$ inputs\\\footnotesize\mdseries (\textit{initial design}) \\ $\theta_1, \ldots, \theta_{N_T}$};
+  \node[model, right=of design] (lsm) {Run LSM \\\footnotesize\mdseries get model outputs \\ $\theta_i \mapsto y_i$};
+  \node[store, right=of lsm] (data) {Training set\\\footnotesize\mdseries $\{\theta_i, y_i\}$};
+  \node[surr, right=of data] (emu) {(Re)fit emulator\\\footnotesize\mdseries $\hat{y}(\theta)$};
+
+  \node[proc, below=15mm of data, text width=40mm] (search)
+    {Run emulator\\[1pt]\footnotesize\mdseries Propose new design point(s)};
+  \node[obs, left=14mm of search] (obs) {Observations\\\footnotesize\mdseries $y_{\mathrm{obs}}$};
+
+  \node[decide, below left=22mm and 4mm of obs] (conv) {converged?};
+  \node[result, right=14mm of conv, text width=58mm] (res)
+    {Result\\[1pt]\footnotesize\mdseries calibrated $\hat{\theta}$ (+ posterior, if Bayesian)};
+
+  \draw[flow] (design) -- (lsm);
+  \draw[flow] (lsm) -- (data);
+  \draw[flow] (data) -- (emu);
+  \draw[flow] (emu) to[out=-90, in=0] (search.east);
+  \draw[flow] (obs) -- (search);
+  \draw[flow] (search.south) -- ++(0,-0.6) -| (conv.north);
+  \draw[flow] (conv) -- node[above, lbl] {yes} (res);
+
+  \coordinate (refeed) at ($(design.east)!0.5!(lsm.west)$);
+  \draw[loop] (conv.west) -- ++(-0.6,0)
+    node[pos=0.55, above, lbl] {no}
+    |- ($(refeed |- obs.north)+(0,3mm)$)
+    node[pos=0.62, above, lbl, align=center] {add new design\\points ($N_T$ increases)}
+    -- (refeed);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,971 @@
+---
+title: "Data-driven surrogate modelling techniques for land surface models: a scoping review protocol (retrospective, amended)"
+date: 2026-12-21 # last-modified
+abstract: |
+  This *retrospective* protocol underpins a scoping review that mapped the literature on data-driven surrogate and hybrid modelling techniques applied to land surface models, with an additional focus on the potential implications for the environmental footprint of modelling practices. The review is reported in *Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review* (Marsh Rossney, Gouldsbrough, Blair, Lord, Friday and Widdicks). This protocol amends the *prospective* protocol registered with the Open Science Framework ([doi:10.17605/OSF.IO/PG7W4](https://doi.org/10.17605/OSF.IO/PG7W4), 2025-12-05).
+keywords: ["land surface models", "surrogate modelling", "emulation", "machine learning", "computational sustainability", "sufficiency", "rebound effect"]
+bibliography: references.bib
+
+crossref:
+  thm-title: Objective
+  lem-title: Research Question
+  cor-title: Eligibility Criteria
+  prp-title: Search Criteria
+  cnj-title: Screening Round
+  exr-title: Data Charting
+
+code-overflow: wrap
+---
+
+
+## Introduction
+
+Land surface models (LSMs) are explicit, process-based representations (@def-pbm) of the terrestrial biosphere and its exchanges of water, energy and carbon with the atmosphere (@def-lsm).
+In recent decades, LSMs have undergone a significant evolution from their origins as simple, non-dynamical boundary conditions supplying bulk fluxes of heat, moisture and momentum to atmospheric models [@Blyth.Arora.ea2021 ; @Fisher.Koven2020].
+Contemporary LSMs --- e.g. [@Decharme.Delire.ea2019 ; @He.Valayamkunnath.ea2023 ; @Lawrence.Fisher.ea2019 ; @Wiltshire.DuranRojas.ea2020 ; @Yokohata.Kinoshita.ea2020]  --- are complex, multi-component (@def-component) prognostic models that simulate the time-evolution of surface states at sub-hourly time-steps, driven by high-resolution meteorology and mediated by increasingly detailed process parametrisations (@def-param).
+
+The computational demands of land surface modelling at regional to global scales are significant, even relative to capabilities of modern high-performance computing (HPC) systems.
+As Earth-system models advance towards the kilometre scale, land surface heterogeneity continues to drive demand for ever higher resolutions and sophisticated sub-grid representations.
+Compounding these costs, it is often necessary to run ensembles of simulations for sensitivity analysis, uncertainty quantification, and as part of data assimilation workflows that calibrate parameters and surface states.
+The increasing structural complexity of LSMs --- modern LSMs can contain hundreds of parameters, many of which are highly uncertain and/or vary in space --- makes it all the more important to subject the models themselves to systematic study [@Prentice.Liang.ea2015].
+
+Researchers have long experimented with substituting computationally expensive model computations with cheaper _surrogate models_ (@def-surrogate) or _emulators_ (@def-emulator), whose role is to approximately reproduce the behaviour of the targeted model at a significantly reduced computational cost and run-time [@Ahmed.Qin2009 ; @Bandler.Biernacki.ea1994 ; @Borgonovo.Castaings.ea2012 ; @Box.Wilson1951 ; @Castelletti.Galelli.ea2012 ; @Forrester.Sobester.ea2007 ; @Huntingford.Booth.ea2010 ; @Meinshausen.Raper.ea2011 ;  @OHagan2006 ; @Sacks.Welch.ea1989 ; @Sirayanone1988].
+Recent years have seen a surge of interest in _data-driven_ surrogate modelling (@def-dd-surrogate) in the wake of advances in machine learning (ML) --- [see e.g. @Angione.Silverman.ea2022 ; @BurghDay.Leeuwenburg2023 ; @Cai.Mao.ea2021 ; @Cheng.QuilodranCasas.ea2023 ; @Eyring.Collins.ea2024 ; @Lu.Ricciuto2019 ; @Verrelst.Morata.ea2025].
+Data-driven models can be trained --- i.e. their parameters tuned via optimisation algorithms --- to approximate the input–output mapping of expensive process-based models, serving as cheap, fast emulators.
+Incorporating data from observations or higher-fidelity simulations into the training is a natural extension, that potentially enables the surrogate to improve upon the predictive capability of the parent model.
+In the so-called hybrid modelling paradigm (@def-hybrid-model) the mechanistic structure of the process-based model is usually retained, with the addition of targeted data-driven components, e.g. fast emulators replacing slow component sub-models, or data-driven parametrisations (@def-dd-param) of sub-grid scale processes [@Gettelman.Gagne.ea2021 ; @Hu.Shi.ea2021 ; @Grover.Kapoor.ea2015 ; @Krasnopolsky.FoxRabinovitz2006 ; @Rasp.Pritchard.ea2018 ; @Schneider.Leung.ea2024].
+
+LSMs typically have large, complex codebases with tightly interwoven components, carefully designed for coupling with an atmospheric model, and optimised for running on primarily CPU-based HPC clusters.
+As a result, the rate at which novel data-driven techniques become assimilated into core practices tends to be rather gradual [see e.g. @Raoult.Jupp.ea2023 ; @Raoult.Jupp.ea2016].
+The trajectory is nonetheless clear: towards more systematic calibration, sensitivity and uncertainty quantification, and data assimilation [@Prentice.Liang.ea2015].
+Land surface modelling stands to benefit from an expanding range of data sources including satellite and airborne remote sensing, ground-based sensor networks, and reanalysis datasets [@Kumar.Kolassa.ea2022 ; @Li.Liu.ea2024].
+
+This scoping review maps the literature on surrogate modelling and data-driven hybrid modelling techniques applied to LSMs, aiming to describe the landscape, clarify terminology, and identify gaps and priorities for future research.
+The review has been conducted in accordance with the JBI methodology for scoping reviews [@Peters.Godfrey.ea2024].
+While reviews exist for emulation and surrogate modelling in other environmental modelling domains [@Asher.Croke.ea2015 ; @Razavi.Tolson.ea2012], there is (as far as we are aware) no comparable work that focuses on land surface modelling.
+The closest work we are aware of is a review of ML applications in land surface modelling [@Pal.Sharma2021], and a review of data assimilation for LSMs [@Li.Liu.ea2024].
+
+Although the systematic literature search was limited to land surface modelling applications, it is necessary to first situate this work in its proper context.[^foot_rediscovering]
+This is not entirely straightforward; literature on surrogate modelling is scattered across disciplines and uses inconsistent terminology (emulator, surrogate, reduced-order model, metamodel).
+To complicate things further, surrogate models are used in various applications (parameter calibration, sensitivity analysis, uncertainty quantification etc.) with distinct requirements (speed, differentiability, plausible uncertainty estimates etc.) --- a surrogate model that excels at one task may be useless at another.
+With recent data-driven models aiming to replace process-based models altogether on prediction tasks, it is now more important than ever to systematically taxonomise research at the data-model interface.
+
+[^foot_rediscovering]: We suspect that the current wave of activity around ML surrogates is, at least in part, rediscovering or repurposing older statistical methods.
+
+### Environmental sustainability lens
+
+As the computational burden of running high-fidelity process-based models such as LSMs increases, there may be potential to displace part of that burden using lightweight surrogates.
+However, the energy cost calculus is complicated by numerous factors, including the production of training data, data storage and transfer, the training itself, and numerous [Jevons-type](https://en.wikipedia.org/wiki/Jevons_paradox) rebound effects stemming from the reduction in cost from a single forward pass of the surrogate --- indeed, the guiding logic behind data-driven surrogates has historically been to unlock new capabilities that require large numbers of surrogate evaluations.
+The shifting baseline is even more stark in cases where the primary purpose of data assimilation is to encode high-resolution or observational data into a surrogate model in order to increase predictive accuracy.
+Hence, the net environmental impact of increasing use of data through the use of data-driven surrogates is an open question.
+
+Alongside documenting technical practices and use-cases, we hoped to identify trends and emerging practices that are likely to shape the net environmental footprint of future LSMs.
+This was, as we anticipated, challenging: we expected (and found) that many articles were exploratory in nature, that none report energy use or carbon footprint directly, and that reporting of other details that may serve as proxies for energy costs is highly variable, to the point that quantitative comparisons are ruled out.
+This scoping review also serves as a meta-study into the usefulness of a literature review for the specific purpose of producing insight regarding the environmental costs of data-driven surrogate modelling.
+
+LSMs are a relevant and interesting case study since they are computationally intensive and, due to being so broad in scope and application, present a multitude of possibilities for data integration.
+We do, however, recognise that this review would be better positioned to answer questions regarding the environmental implications of trends in data-driven modelling, were it to aim for broad coverage over modelling-intensive scientific domains, instead of focusing narrowly on LSMs.
+Based on preliminary searches of citation databases, we concluded that it would not be feasible to systematically review the breadth of literature on surrogate and data-driven modelling.
+We encourage adaptation or reuse of the sustainability elements of this review protocol in future reviews that sample different parts of the literature.
+
+This scoping review forms part of an EPSRC-funded [research project](https://www.ceh.ac.uk/our-science/projects/reimagining-digital-research-infrastructure-environmental-science-sustainable) on sustainable DRI for environmental science, with a particular focus on rebound effects from increased efficiency and accessibility [@Freitag.BernersLee.ea2021], and on the principle of _sufficiency_ [@Sandberg2021].
+The project builds on prior work on sustainable DRI [@Friday.Preist.ea2023 ; @Lord.Friday.ea2025 ; @Widdicks.Lucivero.ea2023] and runs alongside a broader UKRI programme addressing the environmental impact of DRI across the UK research landscape [@Juckes.Bane.ea2023 ; @Juckes.Sparrow2025].
+The research also dovetails with the UKRI [Land Use for Net Zero (LUNZ)](https://lunzhub.com/) programme, by taking a first step towards including the carbon cost of land use modelling in Net Zero calculations.
+
+
+## Definitions
+
+:::{#def-pbm}
+#### Process-based model
+\
+A process-based model (a.k.a. mechanistic model) evolves physically interpretable state variables in time (and often space) by solving conservation equations, subject to constitutive relations, boundary conditions, and potentially external forcings.
+:::
+
+:::{#def-lsm}
+#### Land surface model
+\
+A process-based model that evolves land surface states by solving conservation equations for energy, water and carbon (at least) at land surface interfaces between the atmosphere and the land surface (at least), subject to constitutive relations that represent unresolved processes (@def-param) and meteorological forcing.
+:::
+
+:::{#def-component}
+#### Model component
+\
+A process-based model that forms one cohesive part of another, broader process-based model in which multiple components are coupled.
+
+Modern LSMs contain several component models for e.g. vegetation dynamics and snowpack evolution, coupled to the 'core' surface conservation equations.
+Many LSMs also function as components of Earth-system models or weather forecasting models, where they are dynamically coupled to the atmosphere (as opposed to being driven by it).
+:::
+
+:::{#def-param}
+#### Parametrisation
+\
+A representation of an unresolved process or closure (a term that closes a coarse-grained conservation equation), traditionally through empirical or semi-empirical relationships, for a given model state, or sequence of states.
+
+LSMs contain many parametrisations for e.g. turbulence, stomatal conductance, soil hydraulics, canopy radiative transfer and surface runoff.
+:::
+
+:::{#def-surrogate}
+#### Surrogate model
+\
+A model that is designed to act as a substitute (i.e. surrogate) for another model for a specific task.
+
+The surrogate model performs the same role as the original model while providing some other advantage(s) --- usually increased speed.
+
+For our purposes, the model being replaced will be either an LSM or, in the case of hybrid modelling, a specific model component or parametrisation within an LSM.
+:::
+
+:::{#def-dd-surrogate}
+#### Data-driven surrogate model
+\
+A class of surrogate model whose free parameters are predominantly calibrated algorithmically using data, rather than set by hand or by analytical approximation.
+
+Here, "data" may refer to input-output pairs generated by running the original model, a different (e.g. sub-grid resolution) model, or in the usual sense of real-world observations.
+
+In general, calibration of these parameters is achieved by optimising a scalar-valued function of the data (the "loss" or "objective" function).
+:::
+
+:::{#def-emulator}
+#### Emulator
+\
+A surrogate model whose primary objective is to replicate the behaviour of the original model over a stated domain of applicability, at substantially lower computational cost.
+
+Crucially, an emulator targets a specific model as opposed to a specific task.
+Put differently, one may construct an emulator _of_ a specific process-based model, which may also act as a surrogate _for_ the original model on a given task.
+
+Emulators may also be called _metamodels_, which translates to "a model of a model".
+:::
+
+:::{#def-dd-param}
+#### Data-driven parametrisation
+\
+A data-driven surrogate for a parametrisation scheme (@def-param) _within_ a model that parametrises processes not explicitly resolved by the model.
+
+See @def-dd-surrogate for an explanation of "data-driven".
+:::
+
+:::{#def-hybrid-model}
+#### Hybrid model
+\
+A process‑based model (@def-pbm) in which one or more component models or parametrisation schemes are implemented by data-driven surrogates (@def-dd-surrogate & @def-dd-param) that operate inside the model’s computational loop.
+:::
+
+These definitions are not universal; they are working definitions that serve the purpose of structuring this scoping study.
+In particular, the terms "surrogate model", "emulator" and "metamodel" are often used interchangeably, but their definitions can vary subtly across disciplines.
+We choose to interpret "surrogate" in the literal sense --- as a replacement --- and let "emulator" and "metamodel" denote a subset of surrogates that aim to be a _faithful_ replacement of the original model.
+
+In this work, the defining feature of a _data-driven_ surrogate (@def-dd-surrogate, @def-dd-param) is that the _dominant_ method of selecting a specific model out of a family of models is through algorithmic data-driven optimisation, as opposed to semi-empirical approaches involving manual parameter tuning or analytical approximations.
+A priori, we do not draw a distinction between statistical modelling and data-driven modelling; that is, we consider such things as linear regression and Gaussian process regression to be examples of data-driven modelling, alongside e.g. gradient-based optimisation of neural network models.[^foot_stat_vs_dd]
+
+[^foot_stat_vs_dd]: We expect the distinction between statistical and data-driven models to re-emerge in the mapping of surrogate modelling techniques to applications; statistical models are suited for building emulators with plausible uncertainties.
+
+
+## Objectives \& research questions
+
+:::{#thm-o1}
+\
+Mapped where, how, and why surrogate and hybrid modelling techniques are used in land surface modelling.
+:::
+
+:::{#thm-o2}
+\
+Identified trends, usage patterns and emerging practices, noting any that are likely to shape future sustainability outcomes.
+:::
+
+:::{#thm-o3}
+\
+Assessed the state of available evidence pertaining to the energy costs and environmental impacts of data-driven land surface modelling, including reporting norms and gaps.
+:::
+
+:::{#lem-rq1}
+#### Domain
+\
+For which land surface models, model components and parametrisations are surrogate and hybrid modelling schemes being developed and/or deployed?
+:::
+
+:::{#lem-rq2}
+#### Application
+\
+For what applications and in what contexts are surrogates and hybrid models being used?
+
+_Sustainability lens_: In what contexts do trade-offs between efficiency and other scientific goals lean towards efficiency? And to what extent are efficiency gains offset by changes in usage? In particular, do surrogates displace computation that would otherwise have been performed with the LSM, or enable computation that would not otherwise have occurred?
+:::
+
+:::{#lem-rq3}
+#### Techniques
+\
+What strategies and techniques are being used to construct surrogates and integrate them into modelling workflows?
+
+_Sustainability lens_: To what extent might efficiency gains be offset by overhead costs of construction and/or integration?
+:::
+
+:::{#lem-rq4}
+#### Motivation
+\
+What broader motivations are given for pursuing surrogate and/or hybrid modelling?
+
+_Sustainability lens_: Are environmental impact or sustainability considerations motivating work in this area?
+:::
+
+:::{#lem-rq5}
+#### Evaluation
+\
+What criteria are used to evaluate the usefulness or validity of surrogate and/or hybrid modelling approaches?
+
+_Sustainability lens_: Do these criteria overlap with environmental impact or sustainability considerations?
+:::
+
+:::{#lem-rq6}
+#### Reporting
+\
+What information do studies report about surrogates, hybrid models and associated workflows?
+
+_Sustainability lens_: To what extent is this information sufficient to underpin assessments of energy costs and environmental impact?
+:::
+
+
+## Eligibility criteria {#sec-eligibility}
+
+:::{#cor-ec1}
+#### Context
+\
+*Include:* Development and application of land surface models (@def-lsm). This includes components (@def-component) of LSMs provided their primary role, in the context of the study, is as a component of an LSM. \
+*Exclude:* Studies that develop or apply models that _can_ be coupled to, or act as components of, LSMs, but where an LSM is not the focus of the work --- e.g. stand-alone crop models, groundwater models, carbon models. \
+*Exclude:* Studies focused on the production of _inputs_ to LSMs --- e.g. meteorological forcing data, land cover maps, soil maps --- or the scientific evaluation of LSM outputs --- e.g. model intercomparison studies. \
+*Clarification:* The operative criterion for assessing whether a model counts as an LSM is the model's 'home literature' as evidenced by the study, and *not* its internal structure. This results in the exclusion of structurally LSM-like models originating in other domains, including distributed hydrological models and ecosystem carbon models. \
+*Clarification:* The model a surrogate substitutes for must be an LSM, a component of an LSM, or an integrated framework in which an LSM (in the sense of the clarification above) provides the land--atmosphere exchange --- e.g. ParFlow.CLM, MESH/CLASS. A model that merely receives LSM output as boundary conditions does not qualify. Where an LSM is dynamically coupled to a simulated atmosphere, as in regional and global climate models, the surrogate must substitute for the land component itself, taking the atmospheric state as an input; surrogates of the coupled model as a whole are excluded, even when the emulated outputs are land-surface variables.
+:::
+
+:::{.callout-note  #nte-lsm-clarification}
+### Amendment
+
+The first clarification above was added during screening to handle incidental returns from adjacent literatures.
+:::
+
+:::{.callout-note  #nte-substitution-clarification}
+### Amendment
+
+The second clarification above was added after charting, when re-examination of an included study [@Pau.Bisht.ea2014] found that the emulated model was a groundwater model (PFLOTRAN) for which an LSM (CLM4.5) supplied only offline boundary conditions.
+That study was excluded.
+Before the amendment, the criteria did not distinguish it from an included study that emulates the spin-up of ParFlow.CLM [@Ajami.Evans.ea2014], in which CLM is coupled to a three-dimensional subsurface hydrology model, nor did they state the grounds on which we had excluded surrogates of climate models that contain an LSM.
+The clarification records the distinction we had been applying in practice.
+Re-applying the eligibility criteria with this clarification to the included studies and to the full-text exclusions changed no other decision.
+
+The boundary between included and excluded studies was at times awkward to draw, and some decisions near it are unavoidably somewhat arbitrary.
+LSMs appear in many contexts --- stand-alone, embedded in integrated hydrological frameworks, and as components of weather, climate and Earth system models --- and surrogate modelling is not a single well-defined practice.
+We recorded borderline decisions and applied them consistently, but a different and equally defensible boundary would have produced a different corpus.
+:::
+
+:::{#cor-ec2}
+#### Concept
+\
+*Include:* Surrogate models (@def-surrogate) and emulators (@def-emulator) of LSMs or components of LSMs. \
+*Include:* Hybrid LSMs (@def-hybrid-model) involving either data-driven surrogates (@def-dd-surrogate) or data-driven parametrisations (@def-dd-param) integrated into the computational loop of an LSM. \
+*Exclude:* Studies focused on building predictive models that aren't surrogates for an LSM --- e.g. because they use LSM _outputs_ as model inputs, or because they are entirely observation-based models with no relationship to any given LSM --- and aren't integrated into an LSM to create a hybrid model. \
+*Exclude:* Data-driven techniques that don't involve a surrogate or hybrid model, e.g. standard methods for data assimilation or sensitivity analysis.
+:::
+
+:::{#cor-ec3}
+#### Contribution
+\
+*Include:* Studies that _both_ develop _or_ describe, _and_ apply _or_ evaluate, a surrogate or hybrid model. \
+*Exclude:* Studies that are purely theoretical, descriptive, or a synthesis of other studies.[^foot-reviews]
+:::
+
+[^foot-reviews]: For the purpose of this scoping review, review/synthesis papers were not considered as research contributions in their own right. However, where appropriate we drew on and cited such articles in the background section and discussion.
+
+:::{#cor-ec4}
+#### Use case
+\
+*Include:* Any scientific use-case; e.g. prediction, sensitivity analysis, uncertainty quantification, data assimilation, parameter calibration.
+:::
+
+:::{#cor-ec5}
+#### Types of evidence sources
+\
+ *Include:* Peer‑reviewed journal articles and conference proceedings. \
+ *Exclude:* Pre-prints, theses, dissertations, white papers, technical reports.
+:::
+ 
+:::{#cor-ec6}
+#### Language
+\
+*Include:* English language outputs. \
+*Exclude:* Non-English language outputs, including poor-quality or machine generated translations.
+:::
+
+:::{#cor-ec7}
+#### Time period
+\
+*Include:* Studies with a publication date between 2000-01-01 and 2025-10-31. \
+*Exclude:* Studies with a publication date outside of this range.
+:::
+
+:::{.callout-note  #nte-time-period}
+### Amendment
+
+The searches were run on 2025-10-29, so the effective end of the time period was the search date rather than 2025-10-31.
+:::
+
+
+## Search strategy
+
+We searched the following databases on 2025-10-29.
+The searches were run before registration of the prospective protocol (2025-12-05) to confirm that the volume of relevant literature made the review feasible.
+Pilot screening had begun by the time of registration but did not inform the registered protocol.
+
+- [Scopus](https://www.scopus.com/)
+- [Web of Science](https://www.webofscience.com/)
+- [IEEE Xplore](https://ieeexplore.ieee.org/)
+- [ACM Digital Library](https://dl.acm.org/)
+
+The search criteria were applied to the Title/Abstract/Keyword field, or the nearest available field that includes the abstract.
+Terms within a group were combined via logical `OR`. Groups were combined via logical `AND`.
+
+
+:::{#prp-sc1}
+#### Land surface modelling
+\
+( "land" OR "land surface" OR "land-surface" OR "land-atmosphere" OR "terrestrial biosphere" ) NEAR/2 ( model\* OR component OR scheme )
+
+where the operation 'A NEAR/2 B' is true in cases where 'A' and 'B' are within 2 words of each other, in either order.
+If a 'NEAR/x' operator is not available, use:
+
+( "land" OR "land surface" OR "land-surface" OR "land-atmosphere" OR "terrestrial biosphere" ) AND ( model\* OR component OR scheme )
+:::
+
+:::{#prp-sc2}
+#### Surrogate modelling
+\
+emulat\* OR surrogate OR metamodel\* OR meta-model\* OR reduced-order OR "reduced order" OR ROM OR "model order reduction" OR "reduced-basis" OR "reduced basis" OR "proper orthogonal decomposition" OR "Koopman operator" OR "manifold learning" OR "response surface" OR "hybrid model\*" OR "hybrid approach" OR "hybrid method\*" OR "hybrid scheme" OR "hybrid framework" OR data-driven OR "data driven" OR kriging OR "Gaussian process\*"
+:::
+
+Where possible, we further filtered the search results according to the eligibility criteria (@sec-eligibility), e.g. by limiting to English language articles and articles that have been peer reviewed.
+
+In addition, we identified records by backward citation searching of the reference lists of included studies and of a related review [@Pal.Sharma2021].
+
+:::{.callout-note  #nte-citation-search}
+### Amendment
+
+The original protocol did not include citation searching.
+Four records identified this way were added to the reports sought for retrieval, and are shown separately in the PRISMA flow diagram.
+:::
+
+
+### Searches
+
+:::{.panel-tabset}
+#### Scopus
+
+```txt
+TITLE-ABS-KEY ( ( ( land OR "land surface" OR "land-surface" OR "land-atmosphere" OR "terrestrial biosphere" ) W/2 ( model* OR component OR scheme ) ) AND ( emulat* OR surrogate OR metamodel* OR "meta-model*" OR "reduced-order" OR "reduced order" OR ROM OR "model order reduction" OR "reduced-basis" OR "reduced basis" OR "proper orthogonal decomposition" OR "Koopman operator" OR "manifold learning" OR "response surface" OR "hybrid model*" OR "hybrid approach" OR "hybrid method*" OR "hybrid scheme" OR "hybrid framework" OR data-driven OR "data driven" OR kriging OR "Gaussian process*" ) ) AND PUBSTAGE ( final ) AND ( LIMIT-TO ( LANGUAGE , "English" ) ) AND ( LIMIT-TO ( DOCTYPE,"ar" ) OR LIMIT-TO ( DOCTYPE,"cp" ) )
+```
+
+<!-- **N = 718** -->
+
+#### Web of Science
+
+```txt
+TS=( ( ( land OR "land surface" OR "land-surface" OR "land-atmosphere" OR "terrestrial biosphere" ) NEAR/2 ( model* OR component OR scheme ) ) AND ( emulat* OR surrogate OR metamodel* OR meta-model* OR reduced-order OR "reduced order" OR ROM OR "model order reduction" OR "reduced-basis" OR "reduced basis" OR "proper orthogonal decomposition" OR "Koopman operator" OR "manifold learning" OR "response surface" OR "hybrid model*" OR "hybrid approach" OR "hybrid method*" OR "hybrid scheme" OR "hybrid framework" OR data-driven OR "data driven" OR kriging OR "Gaussian process*" ) )
+```
+
+Apply manual filters:
+
+- Languages: English
+- Document Types: Article, Proceeding Paper
+
+<!-- **N = 728** -->
+
+#### IEEE Xplore
+
+```txt
+("Abstract":"land" OR "Abstract":"land surface" OR "Abstract":"land-surface" OR "Abstract":"land-atmosphere" OR "Abstract":"terrestrial biosphere") AND ("Abstract":"model*" OR "Abstract":"component" OR "Abstract":"scheme") AND ("Abstract":emulat* OR "Abstract":surrogate OR "Abstract":metamodel* OR "Abstract":"meta-model*" OR "Abstract":"reduced-order" OR "Abstract":"reduced order" OR "Abstract":ROM OR "Abstract":"model order reduction" OR "Abstract":"reduced-basis" OR "Abstract":"reduced basis" OR "Abstract":"proper orthogonal decomposition" OR "Abstract":"Koopman operator" OR "Abstract":"manifold learning" OR "Abstract":"response surface" OR "Abstract":"hybrid model*" OR "Abstract":"hybrid approach" OR "Abstract":"hybrid method*" OR "Abstract":"hybrid scheme" OR "Abstract":"hybrid framework" OR "Abstract":"data-driven" OR "Abstract":"data driven" OR "Abstract":kriging OR "Abstract":"Gaussian process*")
+```
+
+Apply manual filters: conferences, journals (exclude magazines).
+
+<!-- **N = 16** -->
+
+#### ACM Digital Library
+
+```txt
+Abstract:(land OR "land surface" OR "land-surface" OR "land-atmosphere" OR "terrestrial biosphere") AND Abstract:(model* OR component OR scheme) AND Abstract:(emulat* OR surrogate OR metamodel* OR meta-model* OR "reduced-order" OR "reduced order" OR ROM OR "model order reduction" OR "reduced-basis" OR "reduced basis" OR "proper orthogonal decomposition" OR "Koopman operator" OR "manifold learning" OR "response surface" OR "hybrid model*" OR "hybrid approach" OR "hybrid method*" OR "hybrid scheme" OR "hybrid framework" OR "data-driven" OR "data driven" OR kriging OR "Gaussian process*")
+```
+
+Apply manual filters:
+
+- Content type: Research Article
+
+<!-- **N = 42** -->
+
+:::
+
+
+## Source of evidence selection
+
+Production \& management of corpus
+: We exported references from each database in BibTeX format; imported `.bib` files into [Rayyan](https://www.rayyan.ai/); ran automatic deduplication and manually resolved remaining near-duplicates.
+
+:::{#cnj-sr1}
+#### Pilot
+\
+Two reviewers (LG, JMR) independently applied eligibility/exclusion criteria to titles/abstracts in two rounds of 25: (i) independently applied eligibility/exclusion criteria to 25 randomly sampled titles/abstracts, labelling them as _include_, _exclude_ or _maybe_ (using Rayyan with 'blind mode' on); (ii) compared and discussed discrepancies; (iii) refined eligibility/exclusion criteria if required; (iv) repeated steps (i)--(iii) once.
+
+:::
+
+:::{#cnj-sr2}
+#### Title \& abstract
+\
+One reviewer (JMR) applied the refined eligibility/exclusion criteria to titles and abstracts.
+A second reviewer (LG) independently screened 25% of the records.
+Of this 25%, only records marked for exclusion by both reviewers were excluded at this stage.
+:::
+
+:::{#cnj-sr3}
+#### Full text
+\
+One reviewer (JMR) applied the refined eligibility/exclusion criteria to full texts.
+:::
+
+Reporting framework
+: We documented the study selection process using the PRISMA‑ScR framework and flow diagram [@Tricco.Lillie.ea2018]. At the title/abstract stage, we reported the number of records screened and excluded. At full‑text screening, we recorded a single primary reason for exclusion per report from a pre‑specified list aligned with our eligibility criteria (@sec-eligibility). Sources that could not be retrieved after reasonable efforts were counted separately as 'not retrieved'. Counts per reason were summarised in the PRISMA flow diagram and supplementary material.
+
+:::{.callout-note  #nte-reviewer-capacity}
+### Amendment
+
+The original protocol described a more robust screening procedure involving two reviewers acting independently.
+Due to circumstances outside our control, the screening was primarily conducted by one reviewer.
+
+For [Screening Round @cnj-sr1], the original protocol described a more robust step (iv), in which steps (i)--(iii) were repeated until reaching a stopping criterion (Cohen’s κ > 0.7). In practice, the pilot was concluded after two rounds, without computing Cohen's κ.
+
+For [Screening Round @cnj-sr2], the original protocol called for two reviewers to independently screen all records. In practice, only 25% of records were screened by two reviewers.
+
+For [Screening Round @cnj-sr3], the original protocol called for two reviewers to screen full-texts, with a third reviewer used as a tie-breaker. In practice full-text screening was conducted by one reviewer. Where borderline cases arose, the decision was recorded in the review notes and applied consistently to comparable studies thereafter.
+:::
+
+## Data charting {#sec-data-charting}
+
+### Main charting framework
+
+We piloted the following data charting framework on the first 10 studies, refined the framework where necessary, then proceeded to extract data from the full corpus.
+
+Where a study was reported in more than one paper, we charted the most complete peer-reviewed report and, where needed, consolidated non‑overlapping details across reports, treating them as a single study in analysis.
+Items not reported were coded as 'NR' --- _at the charting stage, we did not attempt to estimate energy/carbon use from reported runtimes and hardware_ (but see @nte-energy).
+
+:::{#exr-dc1}
+#### Bibliographic information
+\
+Full citation (authors, journal, year of publication etc.); country/region of origin.
+:::
+
+:::{#exr-dc2}
+#### Scientific context
+\
+Name, version of LSM; target submodel or parametrisation; target variables; application domain (e.g. global, country, region); additional problem descriptors (e.g. spatio-temporal domain and resolution).
+:::
+
+:::{#exr-dc3}
+#### Application
+\
+Application (e.g. prediction tasks, data assimilation for calibrating state/parameters, sensitivity analysis); deployment mode (research prototype, one-off experiment, operational deployment).
+:::
+
+:::{#exr-dc4}
+#### Motivations
+\
+Stated issues with the existing approach; stated motivations for pursuing a surrogate/hybrid modelling approach.
+:::
+
+:::{#exr-dc5}
+#### Surrogate model
+\
+Surrogate model details (model family, architecture, number of parameters etc.); is the surrogate model data-driven, as defined by @def-dd-surrogate? (Y/N) Is the calibrated surrogate model an interpolation of the training data? (Y/N)
+:::
+
+:::{#exr-dc6}
+#### Training
+\
+Was data produced specifically for the purpose of training/calibration? (Y/N); source(s) of training data; strategy for data generation; dataset size; variables involved; preprocessing steps; validation and testing; retraining cadence (none/periodic/online).
+:::
+
+:::{#exr-dc7}
+#### Evaluation
+\
+Metrics of performance; types of comparisons with baseline (including speedup, fidelity to the original LSM).
+:::
+
+:::{#exr-dc8}
+#### Claims
+\
+Key claims made about effectiveness, efficiency etc. on the basis of reported results.
+:::
+
+:::{#exr-dc9}
+#### Hardware
+\
+Platform (HPC cluster, cloud provider, local hardware); training hardware (GPU/CPU details, number of devices used, float precision, platform); deployment/inference hardware; data centre or region; data storage.
+:::
+
+:::{#exr-dc10}
+#### Software
+\
+Language(s) used; key software; location of source code (both surrogate and original LSM).
+:::
+
+:::{#exr-dc11}
+#### Reproducibility
+\
+Source code availability; data availability; version tags; environment lockfiles; published training or analysis scripts/notebooks; reproducible figures and tables.
+:::
+
+:::{#exr-dc12}
+#### Usage intensity
+\
+Number/rate of surrogate evaluations over development and deployment; stated comparisons with original non-surrogate approach; amortisation horizon, i.e. anticipated time over which up-front investment in surrogate development is offset by efficiency gains during deployment.
+:::
+
+:::{#exr-dc13}
+#### Energy/carbon reporting
+\
+Any directly reported metrics or details related to energy and carbon use; timings (training, inference, comparison with original LSM); memory footprint; reporting boundary; measurement method.
+:::
+
+:::{#exr-dc14}
+#### Reviewer notes
+\
+Any additional details, clarifications or comments by the reviewer that do not fit elsewhere in the charting framework.
+:::
+
+Each record had a dedicated [Markdown](https://en.wikipedia.org/wiki/Markdown) file where free text was recorded under 14 section headers corresponding to the charting framework.
+
+### Simple fields {#sec-simple-reporting}
+
+Certain details were recorded using simple fields.
+Each charting file contained a [YAML](https://en.wikipedia.org/wiki/YAML) header section with the following fields.
+
+| Charting group | Field | Type |
+| --- | --- | --- |
+| [Data Charting @exr-dc1] | Title | text |
+| | Authors | text |
+| | Year | integer |
+| | Publication type | text |
+| | Author region | list\[text\] |
+| [Data Charting @exr-dc2] | LSM | text |
+| | LSM component | text |
+| | LSM region | list\[text\] |
+| | LSM land cover | text |
+| | LSM domain (spatial scale) | text |
+| [Data Charting @exr-dc3] | Use case | list\[text\] |
+| | Surrogate is coupled? | bool |
+| [Data Charting @exr-dc5] | Surrogate model family | list\[text\] |
+| | Surrogate is data-driven? | bool |
+| | Surrogate is an interpolation? | bool |
+| [Data Charting @exr-dc6] | Bespoke training data created? | bool |
+| | Data sources | list\[text\] |
+| | Dataset size | text (numeric + units) |
+| | Key variables | list\[text\] |
+| | Training algorithm | text |
+| | Online/periodic retraining? | bool |
+| [Data Charting @exr-dc7] | Evaluation metrics | list\[text\] |
+| [Data Charting @exr-dc9] | Platform | text |
+| | Hardware | list\[text\] |
+| [Data Charting @exr-dc10] | Languages | list\[text\] |
+| | Key software | list\[text\] |
+
+:::{.callout-note  #nte-simple-fields}
+### Amendment
+
+The original protocol did not include these simple fields --- this amendment was made during the charting pilot (@sec-data-charting).
+During this pilot, we realised that many of the details we were recording in free text could be adequately summed up using simple fields (e.g. name of LSM, and true/false items), which would (a) be easier to aggregate for quantitative analysis, and (b) simplify the content analysis.
+We therefore added a header to the charting template (used for each charting file) with these simple fields.
+We also dropped affiliations, funding sources and data format from the charting items, and added whether the surrogate interpolates its training data.
+A deployment mode field was also charted, but was filled inconsistently, so it was not used or deposited.
+
+Allowed values and coding rules for each field were set during charting and are documented in the charting codebook, deposited with the charting data (@nte-codebook).
+For example, LSM domain took the values `single site`, `multi site`, `single basin`, `multi basin`, `regional` or `global`, and was grouped for analysis into single site, multi site, regional/basin and global.
+Surrogate model families were grouped for analysis into Gaussian process, finite basis, shallow ML, deep learning and physics-based methods, with studies that compare families flagged separately.
+:::
+
+### Reporting checklist {#sec-checklist}
+
+The following checklist was completed (Yes / No / Not Applicable) for each source.
+The aim was to establish whether surrogate modelling studies typically reported enough information to make a meaningful (though not necessarily quantitative) assessment of the potential energy/carbon costs.
+
+Were the following elements described, in writing or via open-access source code, in sufficient detail to reproduce the work, specifically for the purpose of estimating energy/carbon costs?
+
+a. Surrogate model architecture.
+b. Acquisition/production of training data.
+c. Training/calibration of surrogate model.
+d. Application of the surrogate model to produce reported results.
+e. Hardware used.
+f. Key software used, including versions.
+
+Were any of the following comparisons with a non-surrogate comparator model / baseline made?
+
+g. Speed of model evaluation.
+h. Use/optimisation of available resources.
+i. Overall resource requirements (e.g. memory, number of processors, category of device).
+
+Did the study report any quantitative metrics from which an estimate of energy/carbon usage, in absolute or relative (to a non-surrogate baseline) terms, might be inferred, related to the following items?
+
+j. Training data acquisition/production.
+k. Training/calibration.
+l. Inference/application.
+
+Specific focus on energy/carbon reporting:
+
+m. Did the study directly estimate energy or carbon use for _any_ relevant step, or piece of digital research infrastructure?
+n. Was a data-centre region reported or, if applicable, was sufficient information provided to locate any HPC facilities used?
+
+This checklist was integrated into the YAML header, along with the simple fields.
+
+:::{.callout-note  #nte-reporting-clarification}
+### Amendment
+
+The original protocol did not make it clear whether in order to get a tick in the reporting checklist, a paper needed to provide information that could support an estimate of total energy/carbon used, or if an estimate of energy/carbon saved with respect to a baseline was acceptable.
+
+The paragraph before j,k,l was updated to include "absolute or relative (to a non-surrogate baseline)".
+
+The original protocol also allowed the response 'Unclear', which was dropped.
+:::
+
+### Post-hoc tagging {#sec-tagging}
+
+Following the main data charting phase, a second structured pass through the corpus was conducted to apply a set of tags to each study.
+Tags functioned as boolean presence/absence indicators.
+Where a study warranted more than one tag within a scheme (e.g. a surrogate serving two workflows), all applicable tags were applied.
+
+#### Exclusion tags
+
+Studies excluded after full-text screening receive a tag recording the primary reason for exclusion alongside the corresponding eligibility criterion.
+Each study was tagged by the first eligibility criterion, in the order listed in @sec-eligibility, that it failed to meet; in practice this was [Eligibility Criteria @cor-ec1] or [Eligibility Criteria @cor-ec2], apart from studies that gave too little information to apply the criteria, so no exclusions are recorded against the later criteria.
+A sub-reason was appended where it helped to group exclusions made on similar grounds for later review; sub-reasons are not exhaustive, and many exclusions carry none.
+
+| Tag | Explanation |
+| --- | --- |
+| `#exclude/no-lsm[/<reason>]` | Exclusion by failure to meet [Eligibility Criteria @cor-ec1], optionally with a sub-reason appended |
+| `#exclude/no-surrogate[/<reason>]` | Exclusion by failure to meet [Eligibility Criteria @cor-ec2] (no surrogate or hybrid model), optionally with a sub-reason appended |
+| `#exclude/insufficient-information` | Exclusion due to there being insufficient information to apply eligibility criteria |
+| `#exclude/not-found` | Full text could not be retrieved; counted as 'not retrieved' rather than as a full-text exclusion |
+
+#### Tradition, motivation, & use-case {#sec-three-axes}
+
+The central organising principle of the content analysis is that a study can be located along three axes that each answer a distinct question, and that are intended to be mutually orthogonal (implying that each axis adds new information not contained in the others).
+
+| Axis | Question | Tag scheme |
+| --- | --- | --- |
+| **Tradition** | *How* is the surrogate built? What modelling paradigm does it draw on? | `#tradition/...` |
+| **Motivation** | *Why* did the authors reach for a surrogate? | `#motivation/...` |
+| **Use-case / workflow** | *What workflow* is the surrogate embedded in? | use-case field (see below) |
+
+
+Each corpus study was assigned exactly one tag reflecting the primary surrogate modelling tradition or paradigm the work draws from.
+Where a study drew on more than one tradition, it was classified by where its method came from; this may include context about the intended application, but not the use case alone.
+A component deployed inside the LSM's computational loop was classified as hybrid however it was built.
+Statistical and engineering were distinguished by workflow: a surrogate fitted once to a fixed set of model runs is statistical, while one refitted within the procedure on new model runs that the procedure chooses is engineering.
+Where a study's workflow genuinely spanned two traditions (in practice, statistical and engineering), a secondary tag (`#tradition-secondary/...`) was also recorded; secondary tags are mentioned in the review but do not enter the tradition counts.
+
+| Tag | Explanation |
+| --- | --- |
+| `#tradition/statistical` | Statistical emulation tradition |
+| `#tradition/engineering` | Engineering design optimisation tradition |
+| `#tradition/climate` | Climate emulation tradition |
+| `#tradition/rom` | Reduced-order modelling tradition |
+| `#tradition/hybrid` | Hybrid model (@def-hybrid-model), whether the embedded component is trained on LSM output, observations, or both; as opposed to a stand-alone observation-driven model, which is out of scope |
+| `#tradition/dd-forecasting` | Data-driven forecasting paradigm |
+
+Each corpus study was assigned one or more tags recording the authors' stated motivations for pursuing a surrogate or hybrid model (cf. [Data Charting @exr-dc4] and [Research Question @lem-rq4]).
+A motivation was tagged only where it was explicit in the text or unambiguous from context.
+The tags divide into four cost- or speed-related aims and four non-cost aims.
+
+| Group | Tag | Explanation |
+| --- | --- | --- |
+| **Cost / speed** | `#motivation/reduce-runs` | Reduce the number of expensive LSM runs required |
+| | `#motivation/enable-infeasible` | Enable an analysis that would otherwise be computationally infeasible |
+| | `#motivation/fixed-budget` | Extract more from a fixed computational budget |
+| | `#motivation/throughput` | Increase throughput / enable online, in-the-loop use |
+| **Non-cost** | `#motivation/accuracy` | Improve predictive skill / accuracy relative to the incumbent |
+| | `#motivation/interpretability` | Improve interpretability or scientific insight |
+| | `#motivation/method-enabler` | Unlock a capability (e.g. differentiability, gradients) not otherwise available |
+| | `#motivation/usability` | Lower barriers to use: fewer specialist skills or computing resources, easier to run, deploy or port |
+
+The existing *use-case* field (@sec-simple-reporting) records the workflow in which the surrogate is embedded.
+We did not need to introduce any additional tags for this, but during analysis we grouped use-case values into two mutually exclusive groups:
+
+| Group | Use-case | Explanation |
+| --- | --- | --- |
+| **Analysis & tuning** | `sensitivity analysis` | Surrogate used to apportion output variance to inputs |
+| | `uncertainty quantification` | Surrogate used to propagate or sample uncertainty (e.g. MCMC) |
+| | `parameter calibration` | Surrogate used to estimate the *parent model's* parameters |
+| | `state optimisation` | Surrogate is the forward model inside a state-estimation / data-assimilation inversion |
+| | `design/scenario optimisation` | Surrogate used to search over designs or scenarios |
+| **Model replacement** | `faster prediction` | Surrogate replaces the model for cheaper standalone prediction |
+| | `speed up solver` | Surrogate accelerates an inner solver |
+| | `reduce spin-up time` | Surrogate shortcuts model spin-up |
+| | `general-purpose emulator` | Surrogate is a reusable emulator not tied to one downstream task |
+| | `online coupled surrogate` | Surrogate runs coupled inside the model's computational loop |
+
+
+#### Displacement/expansion tags (retained as framing)
+
+Each corpus study was initially classified according to whether the study described *displacement* of LSM computations (substituting for LSM evaluations that would otherwise have been made) or *expansion* of overall computational footprint (enabling evaluations that would not otherwise have occurred).
+This classification was introduced to operationalise the rebound/induced demand concern raised in [Research Question @lem-rq2].
+
+| Tag | Explanation |
+| --- | --- |
+| `#dispexp/displacement` | Surrogate primarily displaces existing LSM evaluations |
+| `#dispexp/expansion` | Surrogate primarily enables new evaluations not otherwise feasible |
+| `#dispexp/indeterminate` | On the cost axis, but either the information is insufficient to classify as displacement or expansion, or the demonstrated task and the stated target application point in different directions |
+| `#dispexp/offaxis/<reason>` | Off the cost axis, e.g. because the surrogate model is observation-trained to target increased prediction skill, or because the study is a comparison of methods without a specified downstream workflow. |
+
+In practice this classification could not be applied reliably, since it depends on a counterfactual (what would have been done without the existence of the surrogate) that is rarely stated, and that clearly changes as research goals and compute budgets evolve over time.
+We therefore neither used nor reported the number of occurrences of these tags, although they are present in the charting data.
+However, since the classification shaped our approach and analysis in other ways, we retained the displacement/expansion distinction as framing in the review.
+We also report a directional finding, based on the corpus-level pattern of stated motivations and use cases, and explain why a magnitude could not be estimated.
+
+#### Cost-decomposition reporting tags {#sec-charting-costs}
+
+In addition to the reporting checklist above, studies were scored on whether their reporting is sufficient to reconstruct the computational cost of their surrogate-based workflow, using the following cost-decomposition framework:
+
+$$C_{\text{total}}
+  = \underbrace{N_T \cdot C_M}_{\text{training data}}
+  + \underbrace{C_{\text{train}}}_{\text{surrogate training}}
+  + \underbrace{N_E \cdot C_S}_{\text{surrogate evaluation}}$$ {#eq-costs}
+
+where $N_T$ and $N_E$ are the number of LSM and surrogate evaluations respectively, $C_M$ and $C_S$ are the per-evaluation costs of the LSM and the surrogate (ideally in core-hours, but for charting we accepted wall-clock time), and $C_\text{train}$ is the cost of training the surrogate.
+
+Against the counterfactual of performing the same analysis with the full model, i.e. $N_E$ LSM evaluations, the surrogate yields a net saving when
+
+$$N_T \cdot C_M + C_\text{train} + N_E \cdot C_S < N_E \cdot C_M .$$ {#eq-net-saving}
+
+Whether @eq-net-saving is the right comparison depends on whether the $N_E$ full-model runs would in fact have been performed (see the displacement/expansion tags above).
+
+| Tag | Explanation |
+| --- | --- |
+| `#costeq/nt` | Number of LSM evaluations ($N_T$) determinable from the study |
+| `#costeq/nt_partial` | $N_T$ only partially or ambiguously reported |
+| `#costeq/ne` | Number of surrogate evaluations ($N_E$) determinable from the study |
+| `#costeq/ne_partial` | $N_E$ only partially or ambiguously reported |
+| `#costeq/cm` | Per-evaluation LSM cost ($C_M$) determinable from the study |
+| `#costeq/cs` | Per-evaluation surrogate cost ($C_S$) determinable from the study |
+| `#costeq/ctrain` | Surrogate training cost ($C_\text{train}$) determinable from the study |
+| `#costeq/multi` | Multiple distinct computational workflows reported in the same study |
+| `#costeq/na` | Cost framework not applicable, e.g. surrogates trained on observations or on another model's output, for which $N_T \cdot C_M$ does not apply. The test is whether the decomposition can apply, not whether the training runs were new: a surrogate trained on archived output of the model it emulates is in scope. |
+
+Coverage of each term was computed over the studies not tagged `#costeq/na`.
+
+#### Bookkeeping tags and fields {#sec-bookkeeping}
+
+A small number of tags and fields were added late in the analysis so that counts quoted in the review could be derived directly from the charting files rather than counted by hand.
+
+| Tag or field | Explanation |
+| --- | --- |
+| `#spinup` | The study explicitly presents the cost of model spin-up as a large or problematic burden |
+| `#deposit/ensemble-full` | Every training run is made public, as the model wrote it |
+| `#deposit/ensemble` | Every training run is made public, reduced to the variables, sites or aggregates the study needed |
+| `#deposit/output` | Some LSM output is made public, but not the training runs |
+| `nt_runs`, `nt_extra_runs`, `ne_runs` (integer) | $N_T$, additional full-model runs beyond $N_T$, and $N_E$, for studies tagged both `#costeq/nt` and `#costeq/ne` |
+| `ntne_comparable` (bool) | Whether `nt_runs` and `ne_runs` count the same unit, so that their ratio is meaningful |
+
+:::{.callout-note  #nte-tagging}
+### Amendment
+
+None of these tags were included in the original protocol.
+They represented analytical dimensions that only became apparent during or after the main charting phase, and that were most naturally captured as binary presence/absence indicators suitable for quantitative counting.
+
+- **Exclusion tags** were introduced to record the primary reason for full-text exclusion in a machine-readable form alongside the relevant eligibility criterion.
+- **The three-axis scheme (tradition, motivation, use-case)** crystallised during the content analysis. The tradition and motivation tags emerged as ways to situate studies within the broader surrogate-modelling landscape and to operationalise [Research Question @lem-rq4]. The use-case field already existed in the original protocol, but was refined into the structured two-group taxonomy in @sec-three-axes during analysis.
+- **Displacement/expansion tags** were introduced to operationalise the rebound concern in [Research Question @lem-rq2]. See above for why they were not reported as counts.
+- **Cost-decomposition reporting tags** were introduced after the initial data charting, once the cost-decomposition framework had been developed as conceptual apparatus for the sustainability analysis.
+- **Secondary tradition tags** were added at a late stage, on finding that some studies genuinely straddled the statistical and engineering traditions.
+- **Bookkeeping tags and fields** (@sec-bookkeeping) were added at a late stage, so that counts quoted in the review were derived from the charting files rather than by hand.
+:::
+
+:::{.callout-note  #nte-ai}
+### Amendment
+
+The original protocol did not anticipate the use of AI tools.
+The initial charting was done by the reviewer without any assistance from Generative Artificial Intelligence (AI) models.
+Generative AI was, however, used during the tagging process described in @nte-tagging, specifically to propose tags based on evidence from the charting notes, for the reviewer to accept or amend.
+After the manuscript was drafted, Generative AI was used to cross-check points made in the manuscript against the charting notes and, where there was remaining ambiguity, against the full texts.
+This process resulted in the inclusion of some additional details missed by the reviewer (such as facility information being present in the acknowledgements), and a small number of tags being altered.
+The specific models used were Claude Opus versions 4.7, 4.8, 5.0 and 5.5, by Anthropic (2026).
+:::
+
+
+## Analysis
+
+Our intention was _not_ to assess, compare or synthesise the _results_ presented in the corpus, and the review makes no claims that particular techniques (e.g. surrogate families or sampling designs) are scientifically superior or more sustainable than others.
+The discussion does identify areas where computational demand could be reduced (notably model spin-up), reasoned from the cost structure of surrogate workflows and the reporting gaps we mapped rather than from a comparison of study outcomes.
+Instead, we (i) described observed patterns and trends in research activity, (ii) charted reporting practices against an a priori framework, and (iii) provided a narrative account of practices that are likely to shape sustainability outcomes.
+This descriptive approach was consistent with JBI guidance for scoping reviews [@Peters.Godfrey.ea2024].
+
+A blueprint for our analysis is set out below.
+Any deviations from this were documented.
+
+### Quantitative indicators
+
+We calculated simple descriptive statistics derived from the data charting, such as frequency distributions and cross‑tabulations.
+
+Where studies reported comparable quantities (e.g., training/inference runtime, speedup versus original LSM, energy/carbon values and measurement methods), we attempted to summarise and present them in a way that allowed comparisons to be made.
+However, we did not attempt to adjust reported quantities to account for variations in reporting boundaries or scientific outputs.
+
+### Reporting checklist & cost-framework coverage
+
+For each study in our corpus, we populated the presence/absence checklist items (@sec-checklist) during the data charting phase.
+This set of checklists was summarised as per-item reporting rates, highlighting those areas where reporting was weakest (and strongest).
+
+We developed a simple cost-decomposition framework (@eq-costs) as an analytical apparatus for the sustainability analysis. 
+We charted each study's level of reporting precision against the five elements of the cost framework ($N_T$, $N_E$, $C_M$, $C_S$, $C_\text{train}$; see @eq-costs) coded as *determinable*, *partial/ambiguous*, or *not reported* (through absence of a tag). 
+This was done via a second pass through the _charting notes_, dipping into the articles themselves only when the information already recorded was insufficient.
+
+Our hope was that this analysis would serve to identify gaps that preclude sustainability assessments, in line with [Objective @thm-o3].
+
+:::{.callout-note  #nte-gapmap}
+### Amendment
+
+The original protocol planned to construct a gap map [@White.Albers.ea2020] using the checklist items, with optional stratification by content-analysis findings and pairwise Jaccard similarity scores to identify positive co-reporting patterns.
+The gap map was replaced by a reporting-rates figure and a cost-coverage figure, which together perform the same diagnostic function more directly keyed to the cost-decomposition framework.
+:::
+
+:::{.callout-note  #nte-energy}
+### Amendment
+
+In an unplanned late-stage addition, illustrative energy and carbon estimates for a small number of studies were included as an appendix in the review, following the methodology of @Lannelongue.Grealey.ea2021.
+Studies were costed where both the number and the per-run cost of the LSM runs producing the training data were determinable (`#costeq/nt` and `#costeq/cm`), or where the authors stated a total cost for those runs; only runs the study itself produced were counted.
+The purpose of this exercise was only to provide illustrative --- we do *not* claim they are representative --- anchors for the scale of computation in studies involving LSMs.
+Inputs and assumptions are deposited alongside the charting data.
+These calculations played no part whatsoever in the main analysis, and indeed were performed after the analysis had concluded and the paper mostly written.
+:::
+
+### Content analysis {#sec-content}
+
+We conducted a descriptive content analysis of the text fields extracted in the data charting phase.
+This was split into two overarching themes:
+
+1. Mapping the research landscape: past, present and emerging directions in data-driven land surface modelling.
+2. Sketching plausible determinants of future environmental impact.
+
+The data charting fields (@sec-data-charting) constituted the dimensions of an initial framework for organising the corpus.
+We anticipated that the pilot phase (first 10 studies) would reveal degeneracies in the data charting fields when used in the context of a framework for understanding sustainability implications, or unveil useful recurrent constructs that are orthogonal to the data charting fields.
+Thus, we planned to refine the framework during the pilot phase by merging, splitting or adding dimensions.
+We documented this process, including explanations for any amendments made --- see @nte-simple-fields and @nte-tagging .
+We had planned to fix the framework at the point of moving onto the main analysis; in practice it continued to develop during and after charting (see @nte-tagging and @nte-codebook).
+In cases where idiosyncratic factors played an important role in an individual study, these were captured as free‑text notes rather than expanding the framework.
+
+We summarised the results of this process through descriptive statistics and temporal trends.
+These quantitative summaries were integrated into a structured narrative, including a number of illustrative vignettes drawn from the corpus.
+
+For the sustainability theme, we aimed to organise the narrative by identified determinants of future environmental impact.
+For each determinant, we described the prevalence and trends, noted any salient differences across time and subdomain, and presented short illustrative examples that exemplify typical practice and notable edge cases.
+Our intention was to highlight, through vignettes, aspects of technical and reporting practices that directly relate to assessment of environmental impacts, whether by supporting or impeding such an assessment.
+Outside of this narrow lens, commentary remained neutral and descriptive.
+
+:::{.callout-note  #nte-codebook}
+### Amendment
+
+The original protocol called for two reviewers to develop and refine a codebook using ~10 pilot studies, with single-reviewer coding of the remainder, and the framework formally fixed before proceeding to the main analysis.
+A second reviewer was to audit a random ~20% of coded sources, working in blocks of no more than 20 with discussion between blocks.
+In practice the codebook was not fixed in advance: one reviewer developed it during charting, formalising allowed values and rules for borderline cases as they arose, and the content analysis was conducted by the same reviewer.
+The second-reviewer audit was not carried out.
+The codebook is deposited with the charting data.
+
+The codebook documents the simple fields [@sec-simple-reporting], introduced during the charting pilot and later revised, and the tags applied post hoc to the charting notes [@sec-tagging].
+
+Structured fields combined with post-hoc tagging, under a codebook developed alongside them, supports the descriptive aims of a scoping review at least as well as an a priori codebook, while imposing less methodological overhead on the single reviewer.
+:::
+
+## Presentation of results
+
+We used an extended background section to provide historical context for this scoping review, summarising key developments outside of the land surface modelling domain, including seminal work on surrogate and data-driven modelling without modern ML techniques.
+
+Our presentation of results includes tables, graphs, heat maps and timelines for quantitative findings, woven into a narrative synthesis of the evidence pertaining to the objectives and research questions.
+
+The review also proposes a minimum reporting standard for sustainability assessment of surrogate modelling workflows, informed by the reporting gaps identified with the checklist and the cost framework.
+This was not planned in the original protocol.
+
+The following are deposited on Zenodo ([doi:10.5281/zenodo.25459066](https://doi.org/10.5281/zenodo.25459066)):
+
+- the charting data: one row per study, holding the simple fields (@sec-simple-reporting), the reporting checklist items (@sec-checklist) and the post-hoc tags (@sec-tagging), exported from the charting files;
+- a BibTeX file of every study included or excluded at full text, keyed to the charting data;
+- the charting template, giving the section headers and the simple fields;
+- the charting codebook;
+- the PRISMA materials and screening records;
+- the code used to generate the figures and tables, and the inputs to the illustrative energy estimates.
+
+The free-text charting notes themselves are not deposited, since they contain extended verbatim excerpts from the included studies, but are available from the authors on request.
+
+
+## Amendments {#sec-amendments}
+
+This section records all deviations from and additions to the protocol made during the review period (October 2025 -- October 2026).
+Dates are given where they are recorded.
+
+1. **Reviewer capacity change** ([@nte-reviewer-capacity]). Screening was mostly, and analysis entirely, carried out by one reviewer rather than the planned two.
+
+    i) **Pilot screening shortened.** Two rounds of 25; Cohen's κ not calculated.
+
+    ii) **Title/abstract screening: single reviewer**, with approximately 25% of records double-screened.
+
+    iii) **Full-text screening: single reviewer.**
+
+    iv) **Content analysis: single reviewer**, without the two-reviewer codebook pilot or the second-reviewer audit ([@nte-codebook]).
+
+2. **Screening.**
+
+    i) **Clarification added to eligibility criteria** ([@nte-lsm-clarification]). [2026-01-20.]
+
+    ii) **Search run before registration.** The database searches (2025-10-29) were run before the prospective protocol was registered (2025-12-05), to confirm that the review was feasible. Pilot screening had begun by the time of registration but did not inform the registered protocol.
+
+    iii) **Citation searching added** ([@nte-citation-search]).
+
+    iv) **Second clarification added to eligibility criteria** ([@nte-substitution-clarification]). One previously included study was excluded as a result. [2026-10-12.]
+
+    v) **Time period clarified** ([@nte-time-period]).
+
+3. **Charting.**
+
+    i) **Simple fields added** to the charting template ([@nte-simple-fields]). [2025-11-25; amended 2026-02-09.]
+
+    ii) **Reporting checklist clarified** ([@nte-reporting-clarification]). [2025-11-25.]
+
+    iii) **Post-hoc tagging** of charting notes ([@nte-tagging]), including the cost-decomposition tags (@sec-charting-costs) and, late in the analysis, the bookkeeping tags and fields (@sec-bookkeeping). [2026-02-05; 2026-05-16; 2026-05-18; 2026-10-19; 2026-10-20.]
+
+    iv) **Three-axis content-analysis scheme adopted** (@sec-three-axes, [@nte-tagging]). [2026-05-18; 2026-06-11.]
+
+    v) **AI-assisted tagging and cross-check** ([@nte-ai]). [July--October 2026.]
+
+4. **Analysis & reporting.**
+
+    i) **Gap map replaced** ([@nte-gapmap]).
+
+    ii) **Jaccard similarity scores not computed.** Superseded by the cost-framework-based coverage analysis.
+
+    iii) **Displacement-expansion and cost-decomposition frameworks introduced** as analytical apparatus for the sustainability analysis (see 3iii above, and @sec-tagging for why displacement/expansion was not reported as a count).
+
+    iv) **Illustrative energy/carbon estimates added** ([@nte-energy]). [2026-06-08.]
+
+    v) **Scope of claims clarified.** The analysis makes no claims that particular techniques are superior or more sustainable than others, but the discussion identifies areas where computational demand could be reduced, reasoned from the cost structure of surrogate workflows.
+
+    vi) **Minimum reporting standard proposed.** An unplanned output, informed by the reporting gaps identified with the checklist and the cost framework.
+
+    vii) **Data-driven surrogate definition clarified** (@def-dd-surrogate). The definition originally required "a large number of free parameters", which conflicted with counting linear regression and Gaussian process regression as data-driven. It now states the criterion that was applied throughout: that the parameters are predominantly calibrated algorithmically. Eligibility decisions are unaffected.
+
+    viii) **Research question extended** ([Research Question @lem-rq2]). The question of whether surrogates displace or enable computation was added to the sustainability lens, to reflect the displacement/expansion framing adopted during the analysis.
+
+    ix) **Charting notes not deposited.** The original protocol committed to depositing all datasets. The free-text charting notes are withheld because they contain extended verbatim excerpts from the included studies.
+
+
+## Acknowledgements {.appendix .unnumbered .unlisted}
+
+This work is funded by UKRI EPSRC grant no. EP/Z533774/1, _Reimagining digital research infrastructure in environmental science for a sustainable future_.
+
+The authors are grateful to Oliver Bates, Mike Berners-Lee, Kirsty Blair, Taylor Butler-Eldridge, Adrian Friday, Marika Glasby, Tom Higgs, Carolynne Lord, Marcia Smith, Michael Stead, and Alison Stowell for helpful contributions during group meetings.
+
+::: {.content-visible when-format="typst"}
+## Licence {.appendix .unnumbered .unlisted}
+
+© 2026 UK Centre for Ecology & Hydrology.
+This document is distributed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The UKCEH logo is a trademark of the UK Centre for Ecology & Hydrology and is not covered by this licence.
+:::
+

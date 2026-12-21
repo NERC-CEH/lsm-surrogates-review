@@ -1,0 +1,19 @@
+# Build the surrogate-workflow appendix diagrams.
+
+out := "../_outputs"
+diagrams := "A1_oneshot_emulation A2_adaptive_emulation B_reduced_order C_online_coupled D_forward_emulator"
+
+_: pdf clean
+
+# compile all standalone diagrams to PDF
+pdf:
+    mkdir -p {{out}}
+    for f in {{diagrams}}; do latexmk -lualatex -output-directory={{out}} -interaction=nonstopmode -halt-on-error "$f.tex"; done
+
+# rasterise to PNG (300 dpi)
+png: pdf
+    for f in {{diagrams}}; do pdftoppm -png -r 300 "{{out}}/$f.pdf" "{{out}}/$f"; done
+
+# remove LaTeX build artifacts (keeps the .pdf outputs)
+clean:
+    rm -f {{out}}/*.aux {{out}}/*.log {{out}}/*.fls {{out}}/*.fdb_latexmk {{out}}/*.synctex.gz {{out}}/*.err

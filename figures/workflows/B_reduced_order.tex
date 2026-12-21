@@ -1,0 +1,22 @@
+\documentclass[border=6pt]{standalone}
+\input{tikzstyles.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 12mm]
+
+  \node[proc, text width=32mm] (setup) {Choose forcing,\\ ICs \& parameters\\\footnotesize\mdseries $(u, x_0, \theta)_i$ \\ $i=1,\ldots,N_T$};
+  \node[model, right=of setup] (lsm) {Run LSM\\\footnotesize\mdseries to get state snapshots \\ $(u, x_0, \theta)_i \mapsto x_{i,t}$};
+  \node[store, right=of lsm] (snap) {Training set\\\footnotesize\mdseries $\{x_{i,t}\}$};
+  \node[surr, right=of snap, text width=38mm] (rom)
+    {Fit reduced-order\\model \\\footnotesize\mdseries $\hat{x}_{i,t}$};
+
+  \node[result, below=15mm of rom, text width=88mm] (use)
+    {Use surrogate\\[2pt]\footnotesize\mdseries
+     data assimilation \;$\vert$\; parameter calibration \;$\vert$\; forecasting};
+
+  \draw[flow] (setup) -- (lsm);
+  \draw[flow] (lsm) -- (snap);
+  \draw[flow] (snap) -- (rom);
+  \draw[flow] (rom.south) -- node[right, lbl] {online} (use.north);
+
+\end{tikzpicture}
+\end{document}

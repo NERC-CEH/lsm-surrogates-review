@@ -1,0 +1,39 @@
+csv := "Table.csv"
+out := "../_outputs/"
+
+# generate every figure and table in the paper from the existing Table.csv
+build:
+  @uv run just fig2 fig3 fig4 fig5 fig12 fig13 tab4 counts
+
+fig2:
+  figures fig2 {{csv}} -o {{out}}
+
+fig3:
+  figures fig3 {{csv}} -o {{out}}
+
+fig4:
+  figures fig4 {{csv}} -o {{out}}
+
+fig5:
+  figures fig5 {{csv}} -o {{out}}
+
+fig12:
+  figures fig12 {{csv}} -o {{out}}
+
+fig13:
+  figures fig13 {{csv}} -o {{out}}
+
+tab4:
+  figures tab4 {{csv}} -o {{out}}
+
+# check utils.py's field types against Table.csv and the codebook
+test:
+  uv run pytest
+
+# corpus statistics quoted in the paper text, as LaTeX macros (corpus_counts.tex)
+counts:
+  figures counts {{csv}} -o {{out}}
+
+# stated motivations over time (not used in the paper; excluded from default build)
+motivations:
+  uv run figures motivations {{csv}} -o {{out}} -f png

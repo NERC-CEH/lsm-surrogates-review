@@ -1,0 +1,6 @@
+/.quarto/
+**/*.quarto_ipynb
+# fetched by `just fetch`
+/_extensions/ukceh-rse/brand/logos/
+/apa.csl
+/_output/

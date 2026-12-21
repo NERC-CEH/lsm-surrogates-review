@@ -1,0 +1,87 @@
+cff-version: 1.2.0
+message: >-
+  If you use these data or this code, please cite them using the metadata below, and
+  cite the scoping review itself where appropriate.
+type: dataset
+doi: 10.5281/zenodo.25459066
+version: 1.0.0
+title: >-
+  Data and code for "Data-driven surrogate modelling for land surface models
+  and computational sustainability: a scoping review"
+abstract: >-
+  Charting data for the 75 included studies, with the codebook and charting
+  template; bibliographic details and screening outcomes for every search
+  result; a BibTeX file of the studies assessed at full text; and the code
+  that generates the figures, tables and corpus statistics, for a scoping
+  review of data-driven surrogate and hybrid modelling techniques applied to
+  land surface models, with an emphasis on the environmental footprint of
+  modelling practices.
+authors:
+  - family-names: Marsh Rossney
+    given-names: Joe
+    orcid: https://orcid.org/0000-0002-8082-8566
+    affiliation: UK Centre for Ecology & Hydrology
+  - family-names: Gouldsbrough
+    given-names: Lily
+    orcid: https://orcid.org/0009-0000-0042-8419
+    affiliation: UK Centre for Ecology & Hydrology
+  - family-names: Blair
+    given-names: Gordon S.
+    orcid: https://orcid.org/0000-0001-6212-1906
+    affiliation: UK Centre for Ecology & Hydrology
+  - family-names: Lord
+    given-names: Carolynne
+    orcid: https://orcid.org/0000-0003-3372-8420
+    affiliation: UK Centre for Ecology & Hydrology
+  - family-names: Friday
+    given-names: Adrian
+    orcid: https://orcid.org/0000-0002-9228-7365
+    affiliation: Lancaster University
+  - family-names: Widdicks
+    given-names: Kelly
+    orcid: https://orcid.org/0000-0003-3502-9172
+    affiliation: UK Centre for Ecology & Hydrology
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - land surface models
+  - surrogate modelling
+  - emulation
+  - machine learning
+  - computational sustainability
+  - sufficiency
+  - rebound effect
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25459066
+    description: Release 1.0.0 of this repository, archived on Zenodo
+  - type: doi
+    value: 10.5281/zenodo.25466919
+    description: Amended (retrospective) protocol
+  - type: doi
+    value: 10.17605/OSF.IO/PG7W4
+    description: Prospective protocol registered on OSF
+repository-code: https://github.com/NERC-CEH/lsm-surrogates-review
+references:
+  # TODO: add the EarthArXiv DOI (doi: ...) once the preprint is published
+  - type: article
+    title: >-
+      Data-driven surrogate modelling for land surface models and computational
+      sustainability: a scoping review
+    authors:
+      - family-names: Marsh Rossney
+        given-names: Joe
+      - family-names: Gouldsbrough
+        given-names: Lily
+      - family-names: Blair
+        given-names: Gordon S.
+      - family-names: Lord
+        given-names: Carolynne
+      - family-names: Friday
+        given-names: Adrian
+      - family-names: Widdicks
+        given-names: Kelly
+    year: 2026
+    publisher:
+      name: EarthArXiv

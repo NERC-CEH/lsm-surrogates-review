@@ -1,0 +1,25 @@
+\documentclass[border=6pt]{standalone}
+\input{tikzstyles.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 12mm]
+
+  \node[proc, text width=32mm] (setup) {Choose forcing,\\ ICs \& parameters\\\footnotesize\mdseries $u,\ x_0,\ \theta$};
+  \node[model, right=of setup] (lsm) {Run LSM\\\footnotesize\mdseries get trajectories\\ $(u_{0:T}, x_0, \theta)\mapsto x_{0:T}$};
+  \node[store, right=of lsm, text width=32mm] (data)
+    {Training set\\\footnotesize\mdseries $(x_{0:T}, u_{0:T})$};
+  \node[surr, right=of data, text width=40mm] (emu)
+    {Train emulator $f_\phi$\\\footnotesize\mdseries on transitions\\ $(x_t, u_t) \mapsto x_{t+1}$};
+
+  \node[result, below=16mm of emu, text width=44mm] (roll)
+    {Roll out emulator\\\footnotesize\mdseries compose $f_\phi$ autoregressively\\ $(\hat{x}_t, u_t) \mapsto \hat{x}_{t+1}$};
+
+  \draw[flow] (setup) -- (lsm);
+  \draw[flow] (lsm) -- (data);
+  \draw[flow] (data) -- (emu);
+  \draw[flow] (emu.south) -- node[right, lbl] {deploy} (roll.north);
+
+  \draw[loop] (roll.south east) to[out=-30, in=30, looseness=3.5]
+    node[right, lbl] {$\hat{x}_t \leftarrow \hat{x}_{t+1}$} (roll.north east);
+
+\end{tikzpicture}
+\end{document}

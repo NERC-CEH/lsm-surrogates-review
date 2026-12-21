@@ -1,0 +1,255 @@
+# Inputs to energy_estimates.py. The method is described in README.md.
+#
+# To use your own numbers:
+# - Per-core power is tdp_w / n_cores, which assumes the cores run near full load.
+#   Use measured power if you have it, and include every processor in the node
+#   in both values.
+# - overhead already includes cooling. Do not multiply by a PUE as well.
+# - `cores` means physical cores, not threads. `cores` and `n_runs` default to 1.
+# - Grid intensities are location-based annual averages for the year given.
+#   They differ in scope (see each `source`) and go out of date.
+
+[constants]
+# 1.15 for interconnect, storage and in-rack hardware, times 1.10 for cooling and
+# electrical plant: ARCHER2's figures, which other facilities may not match.
+# https://docs.archer2.ac.uk/user-guide/energy/
+overhead = 1.265
+# Used where the processor is not known. Measured systems range from about 3 to
+# 17 W per core (README.md), so use the processor's own values where possible.
+default_p_core_w = 10.0
+
+[table]
+caption = '''
+Order-of-magnitude energy and carbon estimates for the LSM runs in every corpus study that reports both its number of full-model runs and their per-run or total cost, computed via Equation~\eqref{eq:energy-estimate}.
+In the Core-hours column, \textsuperscript{*} marks a figure stated by the authors rather than calculated, and ${\sim}$ marks a figure that rests on run counts, per-run times or cores per run that we inferred rather than the authors stated.
+The estimates omit surrogate training, exploratory runs and embodied carbon, so they are likely to underestimate the true cost; per-unit assumptions add uncertainty of up to an order of magnitude.
+'''
+
+[hardware.casper]
+tdp_w = 300
+n_cores = 36
+note = "NCAR Casper node: 2 x Intel Xeon Gold 6240 (18 cores, 150 W each)"
+source = "https://arc.ucar.edu/knowledge_base/70549550; https://www.intel.com/content/www/us/en/products/sku/192443/intel-xeon-gold-6240-processor-24-75m-cache-2-60-ghz/specifications.html"
+
+[hardware.e5_2697a_v4]
+tdp_w = 145
+n_cores = 16
+note = "Intel Xeon E5-2697A v4"
+source = "https://www.intel.com/content/www/us/en/products/sku/91768/intel-xeon-processor-e52697a-v4-40m-cache-2-60-ghz/specifications.html"
+
+[hardware.e5_2640_v4]
+tdp_w = 90
+n_cores = 10
+note = "Intel Xeon E5-2640 v4"
+source = "https://www.intel.com/content/www/us/en/products/sku/92984/intel-xeon-processor-e52640-v4-25m-cache-2-40-ghz/specifications.html"
+
+[hardware.epyc_7763]
+tdp_w = 280
+n_cores = 64
+note = "AMD EPYC 7763; NCAR Derecho has two per CPU node"
+source = "https://ncar-hpc-docs.readthedocs.io/en/latest/compute-systems/derecho/; https://www.amd.com/en/products/processors/server/epyc/7003-series/amd-epyc-7763.html"
+
+[hardware.e5_2670]
+tdp_w = 115
+n_cores = 8
+note = "Intel Xeon E5-2670 (NCAR Yellowstone)"
+source = "https://www.cisl.ucar.edu/ncar-supercomputing-history/yellowstone"
+
+# Grid intensities in kg CO2e per kWh.
+
+[grid.uk]
+intensity = 0.207
+label = "UK"
+source = "DESNZ conversion factors 2023, electricity generation only: https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2023"
+
+[grid.us]
+intensity = 0.35
+label = "US"
+source = "US EPA eGRID2023, national average, 770.884 lb CO2e/MWh: https://www.epa.gov/egrid/summary-data"
+
+[grid.us_rmpa]
+intensity = 0.473
+label = "US (WY)"
+source = "US EPA eGRID2023, RMPA (Rocky Mountain) subregion, 1,042.5 lb CO2e/MWh: https://www.epa.gov/egrid/summary-data"
+
+[grid.us_newe]
+intensity = 0.246
+label = "US (MA)"
+source = "US EPA eGRID2023, NEWE (New England) subregion, 543.178 lb CO2e/MWh: https://www.epa.gov/egrid/summary-data"
+
+[grid.china]
+intensity = 0.531
+label = "China"
+source = "MEE and National Bureau of Statistics, 2023 national average, CO2 only: https://www.newenergyera.com/news/china-releases-2023-power-sector-carbon-emission-factor-highlighting-low-carbon-transition-gains.html"
+
+[grid.sask]
+intensity = 0.63
+label = "Sask."
+source = "Canada Energy Regulator, Saskatchewan, 2022: https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/provincial-territorial-energy-profiles/provincial-territorial-energy-profiles-saskatchewan.html"
+
+[grid.au_nsw_act]
+intensity = 0.66
+label = "Aus. (ACT)"
+source = "DCCEEW National Greenhouse Accounts Factors 2024, Table 1, NSW and ACT, scope 2 only: https://www.dcceew.gov.au/sites/default/files/documents/national-greenhouse-account-factors-2024.pdf"
+
+# core_hours_stated and core_hours_approx set the * and ~ markers in the table.
+# include_reason is required for a study that does not meet the selection rule.
+
+[[study]]
+key = "Tang2025a"
+lsm = "CLM"
+hardware = "casper"
+grids = ["us_rmpa"]
+grid_label = "US (WY)"
+core_hours_stated = true
+note = "627 basins x 700 sims x 6 yr at ~140 s/basin-year on Casper; authors state 103,000 core-hr for model execution alone (PDF p.7)."
+[[study.component]]
+core_hours = 103000
+
+[[study]]
+key = "Chinta2024"
+lsm = "ELM"
+hardware = "e5_2697a_v4"
+grids = ["us_newe"]
+grid_label = "US (MA)"
+note = "190 training + 50 validation runs per site x 14 FLUXNET-CH4 sites; 6 CPU-hr/run on one core of an E5-2697A v4; Svante at MGHPCC (PDF p.4-6, p.8, p.18). MGHPCC's contracted supply is >94% carbon-free, so a market-based figure would be far lower."
+[[study.component]]
+n_runs = 3360
+hours_per_run = 6
+
+[[study]]
+key = "Lu2019"
+lsm = "ELM"
+grids = ["us"]
+grid_label = "US"
+note = "Bayesian NN surrogate; 1,000 ELM runs at MOFLUX, one forward sim ~12 h on a single processor (PDF p.5); facility not named, ORNL authors."
+[[study.component]]
+n_runs = 1000
+hours_per_run = 12
+
+[[study]]
+key = "Lu2018"
+lsm = "ELM"
+grids = ["us"]
+grid_label = "US"
+core_hours_approx = true
+note = "Sparse-grid interpolation surrogate for QPSO calibration; 3,003 ELMv0 runs take ~30 h on 256 processors, plus 1,000 validation runs at 2-3 h each, costed at 2.5 h; one core per run assumed (PDF p.8)."
+[[study.component]]
+cores = 256
+hours_per_run = 30
+[[study.component]]
+n_runs = 1000
+hours_per_run = 2.5
+
+[[study]]
+key = "Sheikholeslami2019"
+lsm = "CLASS"
+grids = ["sask"]
+grid_label = "Sask."
+include_reason = "Stated total: 100,000 runs on 160 cores in ~32 h; no per-run cost, so #costeq/cm is not charted."
+note = "100,000 MESH (CLASS) runs on 160 cores of the University of Saskatchewan HPC system in ~32 h (PDF p.7)."
+[[study.component]]
+cores = 160
+hours_per_run = 32
+
+[[study]]
+key = "Sun2021"
+lsm = "Noah-MP"
+grids = ["china"]
+grid_label = "China"
+include_reason = "Stated total: ~5.4 + 3.2 days on 24 processors; the run count is only partly reported (#costeq/nt_partial)."
+note = "Surrogate (MO-ASMOGS) calibration over two regions on 24 processors (Intel Xeon 2.5 GHz, model not named): ~5.4 + 3.2 days (PDF p.10)."
+[[study.component]]
+cores = 24
+hours_per_run = 129.6
+[[study.component]]
+cores = 24
+hours_per_run = 76.8
+
+[[study]]
+key = "Zhong2023"
+lsm = "JULES"
+hardware = "e5_2640_v4"
+grids = ["uk"]
+grid_label = "UK"
+core_hours_approx = true
+note = "5-member ensemble of 30-yr (1961-1990) JULES-INFERNO runs on JASMIN, ~5 h each on a 32-thread node (PDF p.3, p.11); threads are counted as cores, as the physical cores are not stated. The 1,200-yr spin-up (PDF p.4) is not counted: the paper does not say who ran it or its cost. The processor is either a Xeon E5-2640 v4 or a Xeon Gold 5118 (PDF p.2); the first is used."
+[[study.component]]
+cores = 32
+n_runs = 5
+hours_per_run = 5
+
+[[study]]
+key = "Mueller2015"
+lsm = "CLM"
+hardware = "e5_2670"
+grids = ["us_rmpa"]
+grid_label = "US (WY)"
+core_hours_approx = true
+note = "~7,200 objective evaluations x 16 single-site runs x ~0.375 h (15-30 min) on Yellowstone; one core per run assumed. Evaluations are 3 trials x (800 + 1,000 pseudo-data + ~200 + ~400 real-data), the last two read from the progress plots (PDF p.8-11). 115,200 runs give 28,800-57,600 core-hr over the 15-30 min range, or ~65,000 at 0.375 h if every trial used its full stated budget. The spin-ups and global runs are not counted."
+[[study.component]]
+core_hours = 43000
+
+[[study]]
+key = "Elkouk2025"
+lsm = "CLM"
+hardware = "epyc_7763"
+grids = ["us_rmpa"]
+grid_label = "US (WY)"
+core_hours_stated = true
+note = "300 CLM5 runs over five optimisation iterations; ~400,000 core-hr stated for the optimisation effort (PDF p.15); all simulations on Derecho (PDF p.6, p.19)."
+[[study.component]]
+core_hours = 400000
+
+[[study]]
+key = "Sargsyan2014"
+lsm = "CLM"
+grids = ["us"]
+grid_label = "US"
+note = "10,000 single-site CLM-CN runs at Niwot Ridge (17 failed), ~10 h each on a single processor (PDF p.19, p.21-22); facility not named, Sandia/ORNL authors."
+[[study.component]]
+n_runs = 10000
+hours_per_run = 10
+
+[[study]]
+key = "Lu2019a"
+lsm = "sELM"
+grids = ["us"]
+grid_label = "US"
+note = "2,000 regional simplified-ELM runs on HPC, ~24 h each on a single processor (PDF p.4, p.9); facility not named, ORNL authors."
+[[study.component]]
+n_runs = 2000
+hours_per_run = 24
+
+[[study]]
+key = "Ajami2014"
+lsm = "ParFlow.CLM"
+grids = ["au_nsw_act"]
+grid_label = "Aus. (ACT)"
+core_hours_stated = true
+note = "28-year baseline spin-up for the Baldry sub-catchment: 37,000 service units (1 SU = 1 processor-hour), ~24 days on 64 processors (PDF p.8); NCI at ANU acknowledged (PDF p.10). The Skjern 20,000 SU (PDF p.2) is from an earlier study and is not counted."
+[[study.component]]
+core_hours = 37000
+
+[[study]]
+key = "Huang2016a"
+lsm = "CLM"
+grids = ["us"]
+grid_label = "US"
+core_hours_approx = true
+note = "282 CLM4 runs at each of 12 flux-tower sites (PDF p.7-8), ~30 min per run on a CPU (PDF p.5); one core per run assumed; the earlier 128-run attempt is taken as nested in the 256-point design. Facility not named, PNNL/Sandia authors."
+[[study.component]]
+n_runs = 3384
+hours_per_run = 0.5
+
+[[excluded]]
+key = "Sawada2020"
+reason = "400 runs per grid cell at ~5 min on one core (PDF p.6, p.10), but the number of grid cells in the real-data domain is not reported, so the total cannot be costed."
+
+[[excluded]]
+key = "Keetz2025"
+reason = "Only a 'simplistic' 1.5 h wall-clock per parallel 128-member ensemble step (PDF p.15); cores per run and the total run count across the 11 experiment configurations (Table 1, PDF p.11) are not reported."
+
+[[excluded]]
+key = "Meyer2022"
+reason = "The 22 training runs are pre-existing outputs from an earlier model comparison; the study produced no LSM runs to cost (PDF p.3-5)."

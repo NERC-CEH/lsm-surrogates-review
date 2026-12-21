@@ -1,0 +1,99 @@
+project:
+  type: default
+  output-dir: _output
+
+format:
+  html:
+    csl: apa.csl
+    embed-resources: true
+    format-links: false
+    link-external-newwindow: true
+    number-sections: true
+    reference-location: margin
+    respect-user-color-scheme: false
+    tbl-cap-location: bottom
+    toc: true
+    toc-location: left
+    toc-title: |
+      [{{< brand logo medium light >}}]{.light-content}[{{< brand logo medium dark >}}]{.dark-content}
+  quarto-report-typst:
+    bibliographystyle: apa
+    brand-mode: light  # dark
+    logo:
+      width: 3.5cm
+      location: left-top
+      padding-left: 1.2cm
+      padding-top: 1.2cm
+      alt: UKCEH logo
+    number-sections: true
+    toc: true
+    toc-depth: 2
+    toc-indent: 2.0em
+    include-before-body:
+      - text: |
+          #pagebreak(weak: true)
+          #show heading: set block(spacing: 2em)
+
+authors:
+  - name:
+      given: Joe
+      family: Marsh Rossney
+    orcid: 0000-0002-8082-8566
+    affiliations:
+      - ref: ceh-edi
+  - name:
+      given: Lily
+      family: Gouldsbrough
+    orcid: 0009-0000-0042-8419
+    affiliations:
+      - ref: ceh-lan
+  - name:
+      given: Gordon S.
+      family: Blair
+    orcid: 0000-0001-6212-1906
+    affiliations:
+      - ref: ceh-lan
+  - name:
+      given: Kelly
+      family: Widdicks
+    orcid: 0000-0003-3502-9172
+    affiliations:
+      - ref: ceh-lan
+
+affiliations:
+  - id: ceh-edi
+    name: UK Centre for Ecology & Hydrology
+    address: Bush Estate
+    city: Penicuik
+    region: Midlothian
+    country: Scotland
+    postal-code: EH26 0QB
+  - id: ceh-lan
+    name: UK Centre for Ecology & Hydrology
+    address: Lancaster Environment Centre, Library Avenue
+    city: Bailrigg, Lancaster
+    region: Lancashire
+    country: England
+    postal-code: LA1 4AP
+  - id: uni-lan
+    name: Lancaster University
+    city: Lancaster
+    region: Lancashire
+    postal-code: LA1 4YW
+
+date-format: long
+
+license: CC BY
+copyright: "© 2026 UK Centre for Ecology & Hydrology. The UKCEH logo is a trademark of the UK Centre for Ecology & Hydrology and is not covered by this licence."
+google-scholar: true
+citation:
+  type: report
+  publisher: Zenodo
+  doi: 10.5281/zenodo.25466919
+  abstract: >-
+    This retrospective protocol underpins a scoping review that mapped the
+    literature on data-driven surrogate and hybrid modelling techniques applied
+    to land surface models, with an additional focus on the potential
+    implications for the environmental footprint of modelling practices. It
+    amends the prospective protocol registered with the Open Science Framework
+    (doi:10.17605/OSF.IO/PG7W4).

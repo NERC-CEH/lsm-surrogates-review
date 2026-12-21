@@ -1,0 +1,13 @@
+out := "../_outputs"
+
+_: tikz
+
+png:
+  mkdir -p {{out}}
+  uv run prisma_scr.py -f png -o {{out}}/prisma_diagram -m {{out}}/prisma_counts.tex
+
+tikz:
+  mkdir -p {{out}}
+  uv run prisma_scr.py -f tikz --standalone -o {{out}}/prisma_diagram -m {{out}}/prisma_counts.tex
+  latexmk -lualatex -output-directory={{out}} -interaction=nonstopmode -halt-on-error {{out}}/prisma_diagram.tex
+  rm -f {{out}}/*.aux {{out}}/*.log {{out}}/*.fls {{out}}/*.fdb_latexmk {{out}}/*.synctex.gz

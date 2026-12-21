@@ -1,0 +1,11 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.err
+
+# rendered outputs (regenerate with `just` / `just png`)
+*.pdf
+*.png

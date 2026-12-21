@@ -1,0 +1,30 @@
+\documentclass[border=6pt]{standalone}
+\input{tikzstyles.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=8mm and 11mm]
+
+  \node[proc] (design) {Sample $N_T$ inputs\\\footnotesize\mdseries (\textit{design}) \\ $\theta_1, \ldots, \theta_{N_T}$};
+  \node[model, right=of design] (lsm) {Run LSM \\\footnotesize\mdseries get model outputs \\ $\theta_i \mapsto y_i$};
+  \node[store, right=of lsm] (data) {Training set\\\footnotesize\mdseries $\{\theta_i, y_i\}$};
+  \node[surr, right=of data] (emu) {Fit emulator\\\footnotesize\mdseries $\hat{y}(\theta)$};
+
+  \node[proc, below=15mm of data, text width=40mm] (exploit)
+    {Run emulator\\[1pt]\footnotesize\mdseries Repeated evaluations of $\hat{y}(\theta)$};
+  \node[obs, left=14mm of exploit] (obs) {Observations\\\footnotesize\mdseries $y_{\mathrm{obs}}$};
+
+  \node[result, below=9mm of exploit, text width=88mm] (res)
+    {Result \\[2pt]
+     \footnotesize\mdseries
+     optimise $\rightarrow$ best $\hat{\theta}$ \quad$\vert$\quad
+     MCMC $\rightarrow$ posterior $p(\theta \mid y_{\mathrm{obs}})$ \quad$\vert$\quad
+     Monte Carlo $\rightarrow$ sensitivity indices};
+
+  \draw[flow] (design) -- (lsm);
+  \draw[flow] (lsm) -- (data);
+  \draw[flow] (data) -- (emu);
+  \draw[flow] (emu) to[out=-90, in=0] (exploit.east);
+  \draw[flow] (obs) -- (exploit);
+  \draw[flow] (exploit) -- (res);
+
+\end{tikzpicture}
+\end{document}
