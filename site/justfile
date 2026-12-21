@@ -1,0 +1,30 @@
+brand_kit := "https://raw.githubusercontent.com/NERC-CEH/brand-kit/01b8f9bc835c1fafdf7b688b29ca69f50243e43f"
+csl_styles := "https://raw.githubusercontent.com/citation-style-language/styles/5719b8d1fc6028ed6e0fc667a2415928d58fd531"
+
+# render the site into _site/
+build: brand csl sync
+    quarto render
+
+# live preview
+preview: brand csl sync
+    quarto preview
+
+# download the UKCEH brand and logos, which are not ours to redistribute
+brand:
+    @[ -f _brand/_brand.yml ] || curl -sSfL --create-dirs -o _brand/_brand.yml {{brand_kit}}/_brand.yml
+    @for f in logo-light.svg logo-dark.svg logo-light.png logo-dark.png icon-light.png icon-dark.png icon.svg logo-mono.svg favicon.svg; do [ -f _brand/logos/$f ] || curl -sSfL --create-dirs -o _brand/logos/$f {{brand_kit}}/logos/$f; done
+
+# download the APA citation style
+csl:
+    @[ -f apa.csl ] || curl -sSfL -o apa.csl {{csl_styles}}/apa.csl
+
+# copy the protocol and codebook in from the deposit, so it stays the only source
+sync:
+    mkdir -p protocol
+    cp ../protocol/protocol.qmd protocol/index.qmd
+    cp ../protocol/references.bib protocol/references.bib
+    uv run scripts/protocol_metadata.py ../protocol/_quarto.yml protocol/_metadata.yml
+    sed '1s/^# \(.*\)/---\ntitle: "\1"\n---/' ../charting/codebook.md > codebook.md
+
+clean:
+    rm -rf _site .quarto _brand apa.csl protocol codebook.md

@@ -1,0 +1,11 @@
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+
+# fetched by `just brand` and `just csl`
+/_brand/
+/apa.csl
+
+# copied in by `just sync`
+/protocol/
+/codebook.md

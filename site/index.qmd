@@ -1,0 +1,37 @@
+---
+title: Data-driven surrogate modelling for land surface models
+subtitle: A scoping review
+toc: false
+---
+
+This site accompanies the scoping review *Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review* (Marsh Rossney, Gouldsbrough, Blair, Lord, Friday and Widdicks).
+
+The review maps how data-driven surrogate and hybrid models have been used with land surface models, and what studies report about the computational cost of their workflows.
+It covers 75 studies published between 2000 and 2025.
+The corpus is a snapshot of that period, not a living review.
+
+## On this site
+
+- The [Protocol](protocol/index.qmd) is the retrospective protocol, which amends the prospective protocol registered on OSF before the review began.
+- The [Codebook](codebook.md) defines the fields charted for each study and the rules used to code them.
+
+## Code & data {#code-data .appendix}
+
+| | DOI |
+| --- | --- |
+| Prospective protocol, registered on OSF before the review began | [10.17605/OSF.IO/PG7W4](https://doi.org/10.17605/OSF.IO/PG7W4) |
+| Retrospective (amended) protocol, on Zenodo | [10.5281/zenodo.25466919](https://doi.org/10.5281/zenodo.25466919) |
+| Data and code (release 1.0), on Zenodo | [10.5281/zenodo.25459066](https://doi.org/10.5281/zenodo.25459066) |
+| The review, as a preprint on EarthArXiv | [10.31223/X56N97](https://doi.org/10.31223/X56N97) |
+
+The source of this site is in the [GitHub repository](https://github.com/NERC-CEH/lsm-surrogates-review), under `site/`.
+
+## Citing {#citing .appendix}
+
+Please cite the review itself.
+To cite the data or code, cite the [Zenodo record](https://doi.org/10.5281/zenodo.25459066).
+
+## Funding {#funding .appendix}
+
+This work was supported by the Engineering and Physical Sciences Research Council (EPSRC), grant no. EP/Z533774/1, *Reimagining digital research infrastructure in environmental science for a sustainable future*.
+Further details can be found on the [UKRI Gateway to Research](https://gtr.ukri.org/find-research-and-innovation/project/754d7c12-8992-4e6c-8947-1a12e531a391).

@@ -1,0 +1,11 @@
+/*-- scss:defaults --*/
+// Black header and footer in both colour schemes, so the white wordmark
+// always shows. The data highlight is legible on black (18:1) but not on
+// white (1.15:1), so it is only used here.
+// Hex rather than $brand-*: Quarto puts these defaults before the brand
+// layer, so the palette variables are not yet defined.
+$navbar-bg: #000000; // black
+$navbar-fg: #FFFFFF; // white
+$navbar-hl: #DBFE52; // data
+$footer-bg: #000000; // black
+$footer-fg: #FFFFFF; // white
