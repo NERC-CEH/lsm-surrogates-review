@@ -1,6 +1,6 @@
 # Data-driven surrogate modelling for land surface models
 
-Data and code for the scoping review *Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review* (Marsh Rossney, Gouldsbrough, Blair, Lord, Friday and Widdicks).
+Data and code for the scoping review *Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review*, by Marsh Rossney, Gouldsbrough, Blair, Lord, Friday and Widdicks (2026).
 
 The review maps how data-driven surrogate and hybrid models have been used with land surface models, and what studies report about the computational cost of their workflows.
 It covers 75 studies published between 2000 and 2025.
@@ -12,7 +12,7 @@ The various components of this project are published at the following locations:
 | Prospective protocol, registered on OSF before the review began | [10.17605/OSF.IO/PG7W4](https://doi.org/10.17605/OSF.IO/PG7W4) |
 | Retrospective (amended) protocol, on Zenodo | [10.5281/zenodo.25466919](https://doi.org/10.5281/zenodo.25466919) |
 | This repository (release 1.0), archived on Zenodo | [10.5281/zenodo.25459066](https://doi.org/10.5281/zenodo.25459066) |
-| The review, as a preprint on EarthArXiv | *to be added* |
+| The review, as a preprint on EarthArXiv | [10.31223/X56N97](https://doi.org/10.31223/X56N97) |
 
 ## Contents
 
@@ -42,7 +42,23 @@ The `README.md` file in each folder describes things in more detail.
 
 ## Citation
 
-**You should almost certainly cite the review itself.**
+**You should almost certainly cite the review itself,** which is currently available as a preprint on EarthArXiv:
+
+> Marsh Rossney, J., Gouldsbrough, L., Blair, G. S., Lord, C., Friday, A. and Widdicks, K. (2026).
+> Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review.
+> EarthArXiv (preprint).
+> https://doi.org/10.31223/X56N97
+
+```bibtex
+@misc{MarshRossney2026,
+  author    = {Marsh Rossney, Joe and Gouldsbrough, Lily and Blair, Gordon S. and Lord, Carolynne and Friday, Adrian and Widdicks, Kelly},
+  title     = {Data-driven surrogate modelling for land surface models and computational sustainability: a scoping review},
+  year      = {2026},
+  publisher = {EarthArXiv},
+  note      = {Preprint},
+  doi       = {10.31223/X56N97},
+}
+```
 
 In the (unlikely) event that you want to cite the data or code, please cite the [Zenodo record](https://doi.org/10.5281/zenodo.25459066).
 You can also use the "cite this repository" button on GitHub, which pulls the same metadata from [`CITATION.cff`](CITATION.cff).

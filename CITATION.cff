@@ -4,7 +4,7 @@ message: >-
   cite the scoping review itself where appropriate.
 type: dataset
 doi: 10.5281/zenodo.25459066
-version: 1.0.0
+version: "1.0"
 title: >-
   Data and code for "Data-driven surrogate modelling for land surface models
   and computational sustainability: a scoping review"
@@ -64,8 +64,10 @@ identifiers:
     description: Prospective protocol registered on OSF
 repository-code: https://github.com/NERC-CEH/lsm-surrogates-review
 references:
-  # TODO: add the EarthArXiv DOI (doi: ...) once the preprint is published
   - type: article
+    status: preprint
+    doi: 10.31223/X56N97
+    url: https://doi.org/10.31223/X56N97
     title: >-
       Data-driven surrogate modelling for land surface models and computational
       sustainability: a scoping review
