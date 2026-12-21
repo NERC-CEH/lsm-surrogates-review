@@ -2,3 +2,4 @@ _outputs/
 .venv/
 __pycache__/
 .pytest_cache/
+dist/

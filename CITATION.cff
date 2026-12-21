@@ -55,7 +55,7 @@ keywords:
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25459066
-    description: Release 1.0.0 of this repository, archived on Zenodo
+    description: Release 1.0 of this repository, archived on Zenodo
   - type: doi
     value: 10.5281/zenodo.25466919
     description: Amended (retrospective) protocol

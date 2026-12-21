@@ -33,6 +33,9 @@ $endif$
 $if(date)$
   date: [$date$],
 $endif$
+$if(citation.doi)$
+  doi: "$citation.doi$",
+$endif$
 $if(lang)$
   lang: "$lang$",
 $endif$

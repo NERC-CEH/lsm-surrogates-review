@@ -16,6 +16,7 @@
   subtitle: none,
   authors: none,
   date: none,
+  doi: none,
   abstract: none,
   abstract-title: none,
   cols: 1,
@@ -88,9 +89,11 @@
     )
   }
 
-  if date != none {
+  if date != none or doi != none {
     align(center)[#block(inset: 1em)[
-      #date
+      #if date != none [#date]
+      #if date != none and doi != none [\ ]
+      #if doi != none [#link("https://doi.org/" + doi)[doi:#doi]]
     ]]
   }
 
