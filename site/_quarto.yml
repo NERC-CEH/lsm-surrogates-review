@@ -1,0 +1,61 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - protocol/index.qmd
+    - codebook.md
+
+brand: _brand/_brand.yml
+
+csl: apa.csl
+date-format: long
+license: CC BY
+copyright: "© 2026 UK Centre for Ecology & Hydrology. The UKCEH logo is a trademark of the UK Centre for Ecology & Hydrology and is not covered by this licence."
+
+format:
+  html:
+    theme:
+      light: [brand, theme.scss]
+      dark: [brand, theme.scss]
+    css: styles.css
+    link-external-newwindow: true
+    respect-user-color-scheme: true
+    toc: true
+
+website:
+  title: Surrogate modelling for land surface models
+  site-url: https://nerc-ceh.github.io/lsm-surrogates-review
+  repo-url: https://github.com/NERC-CEH/lsm-surrogates-review
+  favicon: _brand/logos/favicon.svg
+
+  navbar:
+    # PNG until brand-kit's logo-dark.svg has an intrinsic size
+    # (NERC-CEH/brand-kit#2); the SVG collapses to zero width here.
+    logo: _brand/logos/logo-dark.png
+    logo-alt: UK Centre for Ecology & Hydrology logo
+    title: false
+    left:
+      - href: index.qmd
+        text: Home
+      - href: protocol/index.qmd
+        text: Protocol
+      - href: codebook.md
+        text: Codebook
+    right:
+      - icon: github
+        href: https://github.com/NERC-CEH/lsm-surrogates-review
+        aria-label: GitHub repository
+        target: _blank
+      - text: '<span class="icon-zenodo"></span>'
+        href: https://doi.org/10.5281/zenodo.25459066
+        aria-label: Data and code on Zenodo
+        target: _blank
+      - icon: journal-text
+        href: https://doi.org/10.31223/X56N97
+        aria-label: Preprint on EarthArXiv
+        target: _blank
+
+  page-footer:
+    center: |
+      Please cite the review, not this site · [About](/index.qmd#citing)
